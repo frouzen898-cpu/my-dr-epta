@@ -1,1431 +1,2034 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060D1D">
-<title>Приглашаю тебя на мой День Рождения! · Зимний день</title>
-<meta name="description" content="Зимнее приглашение на день рождения: дата, место сбора и короткая анкета для гостей.">
-<style>
-  /* ============================================================
-     ЗИМНИЙ ДЕНЬ — палитра ночного неба и морозного стекла
-     ============================================================ */
-  :root{
-    --night-0:#060D1D;
-    --night-1:#0B1B36;
-    --night-2:#12325C;
-    --ice:#8FD4FF;
-    --frost:#CFE9FF;
-    --frost-hi:#EAF5FF;
-    --silver:#A7B7CC;
-    --silver-dim:#8A9BB8;
-    --text:#EAF3FF;
-    --amber:#F2C48D;
-    --line: rgba(143,212,255,.22);
-    --line-soft: rgba(167,183,204,.16);
-    --sky-0:#050B19; --sky-1:#0B1B36; --sky-2:#163B6B;
-    --tree-far:#132E58; --tree-mid:#0A1E3F; --tree-near:#040D20; --tree-cap:#CFE9FF;
-    --moon:#EAF5FF; --star:#EAF5FF;
-    --font-display: Georgia, "Times New Roman", "Noto Serif", "PT Serif", serif;
-    --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-    --ease: cubic-bezier(.22,.8,.28,1);
-  }
+<title>Приглашаю тебя на мой День Рождения!</title>
+<meta name="description" content="Зимний день рождения. Открой приглашение и заполни небольшую анкету.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Приглашаю тебя на мой День Рождения!">
+<meta property="og:description" content="Открой приглашение и заполни небольшую анкету.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#040817">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='rgb(10,27,62)'/><path d='M16 6v20M7.3 11l17.4 10M24.7 11L7.3 21' stroke='white' stroke-width='2' stroke-linecap='round'/></svg>">
 
-  *,*::before,*::after{ box-sizing:border-box; }
-  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
-  body{
-    margin:0;
-    color:var(--text);
-    font-family:var(--font-body);
-    font-size:16px; line-height:1.65;
-    overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-  /* фиксированный фон неба (вместо background-attachment:fixed — не тормозит на iOS) */
-  body::before{
-    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(120% 80% at 78% -10%, rgba(18,50,92,.85) 0%, rgba(11,27,54,0) 62%),
-      radial-gradient(90% 60% at 8% 108%, rgba(18,50,92,.55) 0%, rgba(6,13,29,0) 60%),
-      linear-gradient(180deg, var(--night-0) 0%, var(--night-1) 52%, var(--night-0) 100%);
-  }
-  img,svg{ max-width:100%; display:block; }
-  button, input, textarea, select{ font:inherit; color:inherit; }
-  a{ color:var(--frost); }
+<script>document.documentElement.className = 'js';</script>
 
-  /* --- снег + зерно --- */
-  #snow{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; opacity:.9; }
-  .grain{
-    position:fixed; inset:-20%; z-index:2; pointer-events:none; opacity:.14;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-    mix-blend-mode:soft-light;
-  }
-
-  /* ============================================================
-     СЕТКА / ЛЕВАЯ РЕЙКА
-     ============================================================ */
-  .shell{ position:relative; z-index:3; max-width:1280px; margin:0 auto; padding:0 22px; }
-  @media (min-width:1024px){ .shell{ padding-left:112px; padding-right:48px; } }
-
-  .rail{ display:none; }
-  @media (min-width:1024px){
-    .rail{
-      display:flex; position:fixed; left:0; top:0; bottom:0; width:80px; z-index:6;
-      flex-direction:column; align-items:center; justify-content:space-between;
-      padding:34px 0 30px;
-      border-right:1px solid var(--line-soft);
-      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
-      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    }
-    .rail svg{ width:22px; height:22px; color:var(--frost-hi); opacity:.85; }
-    .rail-mid{
-      writing-mode:vertical-rl; text-orientation:mixed;
-      font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--silver-dim);
-    }
-    .rail-year{ font-size:11px; letter-spacing:.32em; color:var(--silver-dim); }
-  }
-
-  .kicker{
-    font-size:11px; letter-spacing:.30em; text-transform:uppercase;
-    color:var(--silver); font-weight:600;
-  }
-  .kicker .dot{ color:var(--ice); }
-
-  /* ============================================================
-     ГЕРОЙ + НАРИСОВАННАЯ ЗИМНЯЯ СЦЕНА (без внешних картинок)
-     ============================================================ */
-  .hero{ position:relative; padding-top:26px; }
-  .hero-scene{
-    position:absolute; left:-22px; right:-22px; top:0; height:min(78vh,760px);
-    overflow:hidden; z-index:0;
-    background:linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 58%, var(--sky-2) 100%);
-  }
-  @media (min-width:1024px){ .hero-scene{ left:-112px; right:-48px; height:min(84vh,820px); } }
-  .scene{ position:absolute; inset:0; width:100%; height:100%; }
-  .scene .stars circle{ fill:var(--star); }
-  .scene .moon{ fill:var(--moon); }
-  .scene .trees.far use{ fill:var(--tree-far); }
-  .scene .trees.mid use{ fill:var(--tree-mid); }
-  .scene .trees.near use{ fill:var(--tree-near); }
-  .scene .cap{ fill:var(--tree-cap); }
-  .scene .trees.far .cap{ opacity:.22; } .scene .trees.mid .cap{ opacity:.28; } .scene .trees.near .cap{ opacity:.36; }
-  .hero-scene::after{
-    content:""; position:absolute; inset:0;
-    background:
-      linear-gradient(180deg, rgba(6,13,29,.55) 0%, rgba(6,13,29,.12) 30%, rgba(6,13,29,.30) 62%, var(--night-0) 100%),
-      linear-gradient(90deg, rgba(6,13,29,.70) 0%, rgba(6,13,29,.08) 60%);
-  }
-  .hero-inner{ position:relative; z-index:2; padding-top:clamp(110px,26vh,300px); }
-
-  .hero h1{
-    font-family:var(--font-display); font-weight:400;
-    font-size:clamp(2.75rem,11vw,7.8rem);
-    line-height:.98; letter-spacing:-.015em; margin:.18em 0 0; text-wrap:balance;
-  }
-  .hero h1 em{ font-style:italic; color:var(--frost-hi); display:block; }
-  .hero h1 .frost-word{ position:relative; display:inline-block; }
-  .hero h1 .frost-word::after{
-    content:""; position:absolute; left:0; right:0; bottom:.10em; height:1px;
-    background:linear-gradient(90deg, transparent, rgba(207,233,255,.85) 12%, rgba(207,233,255,.85) 82%, transparent);
-  }
-  .hero-lead{
-    max-width:36ch; margin:24px 0 0;
-    font-family:var(--font-display); font-style:italic;
-    font-size:clamp(1.12rem,3.6vw,1.55rem); line-height:1.5; color:var(--frost);
-  }
-  .hero-cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-
-  .btn{
-    position:relative; display:inline-flex; align-items:center; gap:10px;
-    padding:15px 26px; border-radius:100px; border:1px solid var(--line);
-    background:rgba(143,212,255,.10); color:var(--frost-hi);
-    font-size:13px; letter-spacing:.16em; text-transform:uppercase; font-weight:600;
-    cursor:pointer; text-decoration:none;
-    transition:transform .4s var(--ease), background .4s var(--ease), border-color .4s var(--ease), box-shadow .4s var(--ease);
-  }
-  .btn:hover{ transform:translateY(-2px); background:rgba(143,212,255,.2); border-color:rgba(143,212,255,.55); box-shadow:0 22px 46px -22px rgba(143,212,255,.7); }
-  .btn:active{ transform:translateY(0) scale(.985); }
-  .btn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
-  .btn-solid{ background:var(--frost-hi); color:#08152B; border-color:transparent; }
-  .btn-solid:hover{ background:#fff; box-shadow:0 24px 50px -20px rgba(207,233,255,.55); }
-  .btn-ghost{ background:transparent; border-color:var(--line-soft); color:var(--silver); }
-  .btn-ghost:hover{ color:var(--frost-hi); border-color:var(--line); background:rgba(255,255,255,.05); }
-  .btn[disabled]{ opacity:.55; pointer-events:none; }
-
-  /* ============================================================
-     ЛЕНТА ДАТЫ
-     ============================================================ */
-  .dateband{
-    position:relative; z-index:3; margin:clamp(40px,8vw,90px) -22px 0;
-    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg, rgba(143,212,255,.09), rgba(143,212,255,.02));
-  }
-  @media (min-width:1024px){ .dateband{ margin-left:-112px; margin-right:-48px; } }
-  .dateband-grid{ display:grid; grid-template-columns:1fr; max-width:1280px; margin:0 auto; }
-  @media (min-width:760px){ .dateband-grid{ grid-template-columns:repeat(3,1fr); } }
-  .datecell{ padding:28px 22px; border-bottom:1px solid var(--line-soft); }
-  @media (min-width:760px){
-    .datecell{ padding:40px 34px; border-bottom:none; border-right:1px solid var(--line-soft); }
-    .datecell:last-child{ border-right:none; }
-  }
-  @media (min-width:1024px){
-    .dateband-grid{ padding-left:112px; }
-    .datecell{ padding-left:24px; } .datecell:first-child{ padding-left:0; }
-  }
-  .datecell .lbl{ font-size:10.5px; letter-spacing:.30em; text-transform:uppercase; color:var(--silver-dim); }
-  .datecell .val{
-    font-family:var(--font-display); font-weight:400;
-    font-size:clamp(1.8rem,5vw,2.7rem); line-height:1.1; margin-top:10px;
-    font-variant-numeric:tabular-nums; letter-spacing:-.01em;
-  }
-  .datecell .sub{ font-size:13.5px; color:var(--silver); margin-top:8px; }
-
-  /* ============================================================
-     АНКЕТА
-     ============================================================ */
-  .section-head{ margin:clamp(72px,12vw,132px) 0 40px; max-width:62ch; }
-  .section-head h2{
-    font-family:var(--font-display); font-weight:400;
-    font-size:clamp(2rem,6.6vw,3.9rem); line-height:1.04; letter-spacing:-.012em; margin:.22em 0 0; text-wrap:balance;
-  }
-  .section-head p{ color:var(--silver); margin:18px 0 0; max-width:52ch; font-size:clamp(15px,3.6vw,17.5px); }
-
-  .form-wrap{ max-width:960px; }
-  .q{ display:grid; grid-template-columns:1fr; gap:18px; padding:30px 0; border-top:1px solid var(--line-soft); }
-  @media (min-width:820px){ .q{ grid-template-columns:290px 1fr; gap:44px; padding:38px 0; } }
-  .q-num{ display:inline-block; font-size:11px; letter-spacing:.30em; color:var(--ice); font-weight:600; }
-  .q-title{
-    font-family:var(--font-display); font-weight:400;
-    font-size:clamp(1.38rem,4.4vw,1.9rem); line-height:1.2; margin:10px 0 0;
-  }
-  .q-hint{ font-size:13.5px; color:var(--silver-dim); margin:10px 0 0; }
-  .req{ color:var(--amber); font-size:11px; letter-spacing:.22em; text-transform:uppercase; margin-left:8px; }
-
-  .chips{ display:grid; gap:12px; }
-  .chips.two{ grid-template-columns:1fr; }
-  @media (min-width:560px){ .chips.two{ grid-template-columns:1fr 1fr; } }
-
-  .chip{
-    position:relative; display:flex; align-items:flex-start; gap:14px;
-    padding:17px 18px; border-radius:16px; cursor:pointer;
-    border:1px solid var(--line);
-    background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
-    backdrop-filter:blur(16px) saturate(1.1); -webkit-backdrop-filter:blur(16px) saturate(1.1);
-    transition:transform .38s var(--ease), border-color .38s var(--ease), background .38s var(--ease), box-shadow .38s var(--ease);
-    overflow:hidden;
-  }
-  .chip::before{
-    content:""; position:absolute; inset:0; opacity:0; transition:opacity .45s var(--ease);
-    background:radial-gradient(120% 130% at 12% 0%, rgba(143,212,255,.28), rgba(143,212,255,0) 62%);
-  }
-  .chip:hover{ transform:translateY(-2px); border-color:rgba(143,212,255,.46); }
-  .chip input{ position:absolute; opacity:0; width:1px; height:1px; }
-  .chip .ic{
-    flex:none; width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
-    border:1px solid var(--line-soft); background:rgba(143,212,255,.10); color:var(--frost);
-    transition:background .38s var(--ease), color .38s var(--ease), border-color .38s;
-  }
-  .chip .ic svg{ width:19px; height:19px; }
-  .chip .txt strong{ display:block; font-weight:600; font-size:15.5px; color:var(--frost-hi); }
-  .chip .txt span{ display:block; font-size:12.8px; color:var(--silver-dim); margin-top:3px; line-height:1.45; }
-  .chip .tick{
-    position:absolute; right:15px; top:15px; width:18px; height:18px; border-radius:50%;
-    border:1px solid var(--line); display:grid; place-items:center; opacity:.5;
-    transition:opacity .3s, background .3s, border-color .3s;
-  }
-  .chip .tick svg{ width:10px; height:10px; opacity:0; transition:opacity .25s; color:#08152B; }
-  .chip.is-on{
-    transform:translateY(-2px) scale(1.008);
-    border-color:rgba(143,212,255,.85);
-    background:linear-gradient(160deg, rgba(143,212,255,.22), rgba(143,212,255,.07));
-    box-shadow:0 26px 60px -28px rgba(143,212,255,.9), inset 0 0 0 1px rgba(207,233,255,.18);
-  }
-  .chip.is-on::before{ opacity:1; }
-  .chip.is-on .ic{ background:var(--frost-hi); color:#0A1B33; border-color:transparent; }
-  .chip.is-on .tick{ opacity:1; background:var(--frost-hi); border-color:transparent; }
-  .chip.is-on .tick svg{ opacity:1; }
-  .chip:has(input:focus-visible){ outline:2px solid var(--amber); outline-offset:3px; }
-
-  /* информационная карточка (не кнопка): пунктир вместо ледяной рамки */
-  .info-card{
-    display:flex; gap:14px; align-items:flex-start;
-    padding:16px 18px; border-radius:16px; margin-bottom:14px;
-    border:1px dashed rgba(242,196,141,.42);
-    background:linear-gradient(160deg, rgba(242,196,141,.10), rgba(255,255,255,.02));
-  }
-  .info-card .ic{
-    flex:none; width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
-    border:1px solid rgba(242,196,141,.35); background:rgba(242,196,141,.12); color:var(--amber);
-  }
-  .info-card .ic svg{ width:19px; height:19px; }
-  .info-card .tag{ display:block; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--amber); font-weight:700; }
-  .info-card strong{ display:block; font-weight:600; font-size:15.5px; color:var(--frost-hi); margin-top:3px; }
-  .info-card span{ display:block; font-size:12.8px; color:var(--silver-dim); margin-top:3px; line-height:1.45; }
-
-  /* акцентная карточка «Свой вариант»: тёплое свечение, чтобы её заметили */
-  .chip.chip-accent{
-    border-color:rgba(242,196,141,.55);
-    background:linear-gradient(160deg, rgba(242,196,141,.14), rgba(255,255,255,.03));
-    animation:accentPulse 3.2s ease-in-out infinite;
-  }
-  .chip.chip-accent:hover{ border-color:rgba(242,196,141,.85); }
-  .chip.chip-accent::before{ background:radial-gradient(120% 130% at 12% 0%, rgba(242,196,141,.34), rgba(242,196,141,0) 62%); }
-  .chip.chip-accent .ic{ border-color:rgba(242,196,141,.45); background:rgba(242,196,141,.16); color:var(--amber); }
-  .chip.chip-accent .tick{ border-color:rgba(242,196,141,.6); }
-  .chip.chip-accent.is-on{
-    animation:none;
-    border-color:rgba(242,196,141,.95);
-    background:linear-gradient(160deg, rgba(242,196,141,.32), rgba(242,196,141,.10));
-    box-shadow:0 26px 60px -26px rgba(242,196,141,.85), inset 0 0 0 1px rgba(242,196,141,.25);
-  }
-  .chip.chip-accent.is-on .ic{ background:var(--amber); color:#1A1206; border-color:transparent; }
-  .chip.chip-accent.is-on .tick{ background:var(--amber); border-color:transparent; }
-  .chip.chip-accent.is-on .tick svg{ color:#1A1206; opacity:1; }
-  @keyframes accentPulse{
-    0%,100%{ box-shadow:0 0 0 0 rgba(242,196,141,0), 0 18px 44px -26px rgba(242,196,141,.55); }
-    50%{ box-shadow:0 0 0 7px rgba(242,196,141,.09), 0 18px 44px -20px rgba(242,196,141,.8); }
-  }
-  .field.is-live{ border-color:rgba(242,196,141,.7); background:rgba(242,196,141,.10); box-shadow:0 0 0 4px rgba(242,196,141,.12); }
-
-  .field{
-    width:100%; padding:16px 18px; border-radius:14px;
-    border:1px solid var(--line-soft); background:rgba(255,255,255,.05); color:var(--frost-hi);
-    font-size:16px; transition:border-color .35s, background .35s, box-shadow .35s;
-  }
-  .field::placeholder{ color:var(--silver-dim); opacity:.8; }
-  .field:focus{ outline:none; border-color:rgba(143,212,255,.75); background:rgba(143,212,255,.10); box-shadow:0 0 0 4px rgba(143,212,255,.13); }
-  .field:disabled{ opacity:.45; }
-  textarea.field{ min-height:104px; resize:vertical; line-height:1.6; }
-
-  .err{ display:none; margin-top:12px; color:var(--amber); font-size:13px; letter-spacing:.04em; }
-  .err.show{ display:block; animation:shake .42s var(--ease); }
-  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-3px)} }
-
-  .submit-row{ display:flex; flex-wrap:wrap; align-items:center; gap:18px; padding:30px 0 10px; border-top:1px solid var(--line-soft); margin-top:12px; }
-  .submit-note{ font-size:12.5px; color:var(--silver-dim); max-width:36ch; }
-
-  /* ============================================================
-     ЭКРАН БЛАГОДАРНОСТИ
-     ============================================================ */
-  .thanks{
-    position:relative; overflow:hidden; margin-top:26px;
-    border:1px solid var(--line); border-radius:26px;
-    background:linear-gradient(150deg, rgba(143,212,255,.16), rgba(255,255,255,.035));
-    padding:clamp(34px,7vw,72px); display:none;
-  }
-  .thanks.show{ display:block; animation:riseIn .8s var(--ease) both; }
-  .thanks::before{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:
-      radial-gradient(60% 70% at 12% 0%, rgba(207,233,255,.28), rgba(207,233,255,0) 70%),
-      radial-gradient(50% 60% at 100% 100%, rgba(143,212,255,.18), rgba(143,212,255,0) 70%);
-  }
-  .thanks-inner{ position:relative; }
-  .thanks h2{ font-family:var(--font-display); font-weight:400; font-size:clamp(2.1rem,7.2vw,4rem); line-height:1.04; margin:.16em 0 0; letter-spacing:-.012em; }
-  .thanks h2 em{ font-style:italic; color:var(--frost-hi); }
-  .thanks p{ color:var(--frost); max-width:46ch; font-size:clamp(15px,3.8vw,18px); }
-  .thanks .save-note{ font-size:12.5px; color:var(--silver); margin-top:6px; }
-  .thanks .summary{ margin-top:26px; display:grid; gap:10px; font-size:14px; color:var(--silver); }
-  .thanks .summary div{ display:flex; gap:12px; align-items:baseline; border-top:1px solid var(--line-soft); padding-top:10px; }
-  .thanks .summary .k{ min-width:120px; font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--silver-dim); }
-  @keyframes riseIn{ from{opacity:0; transform:translateY(18px); filter:blur(6px)} to{opacity:1; transform:none; filter:blur(0)} }
-
-  /* ============================================================
-     ФУТЕР
-     ============================================================ */
-  footer{ margin-top:clamp(80px,14vw,150px); border-top:1px solid var(--line-soft); padding:38px 0 46px; }
-  .foot-grid{ display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; justify-content:space-between; }
-  .foot-note{ font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--silver-dim); }
-  .foot-btns{ display:flex; flex-wrap:wrap; gap:10px; }
-  .lock-btn{
-    display:inline-flex; align-items:center; gap:9px;
-    background:transparent; border:1px solid var(--line-soft); border-radius:100px;
-    padding:9px 15px; cursor:pointer; color:var(--silver-dim);
-    font-size:11px; letter-spacing:.22em; text-transform:uppercase;
-    transition:color .35s, border-color .35s, background .35s, transform .35s var(--ease);
-  }
-  .lock-btn:hover{ color:var(--frost-hi); border-color:var(--line); background:rgba(143,212,255,.09); transform:translateY(-2px); }
-  .lock-btn svg{ width:13px; height:13px; }
-
-  /* ============================================================
-     АДМИН-ПАНЕЛЬ
-     ============================================================ */
-  .admin{
-    position:fixed; inset:0; z-index:60; display:none;
-    background:
-      radial-gradient(110% 70% at 82% -5%, rgba(18,50,92,.9), rgba(6,13,29,0) 60%),
-      linear-gradient(180deg, #071127, #060D1D);
-    overflow-y:auto; -webkit-overflow-scrolling:touch;
-  }
-  .admin.open{ display:block; animation:fadeUp .55s var(--ease) both; }
-  @keyframes fadeUp{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none} }
-  .admin-inner{ max-width:1080px; margin:0 auto; padding:26px 22px 90px; }
-  .admin-top{ display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; }
-  .admin-title{ font-family:var(--font-display); font-weight:400; font-size:clamp(1.9rem,6vw,3rem); line-height:1.08; margin:.14em 0 0; }
-  .pin-card{
-    max-width:430px; margin:clamp(48px,12vw,110px) auto;
-    border:1px solid var(--line); border-radius:22px; padding:32px 26px;
-    background:linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
-    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
-  }
-  .pin-card h3{ font-family:var(--font-display); font-weight:400; font-size:1.6rem; margin:.25em 0 .1em; }
-  .pin-card p{ color:var(--silver); font-size:13.5px; margin:0 0 18px; }
-  .pin-row{ display:flex; gap:10px; flex-wrap:wrap; }
-
-  .storage-line{ font-size:12.5px; color:var(--silver-dim); margin:10px 0 0; }
-  .storage-line.warn{ color:var(--amber); }
-
-  .stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:26px 0 12px; }
-  @media (max-width:819px){ .stat:last-child{ grid-column:1/-1; } }
-  @media (min-width:820px){ .stats{ grid-template-columns:repeat(5,1fr); } }
-  .stat{ border:1px solid var(--line); border-radius:18px; padding:18px 18px 16px; background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); }
-  .stat .n{ font-family:var(--font-display); font-size:clamp(2rem,6.6vw,2.8rem); line-height:1.05; font-variant-numeric:tabular-nums; color:var(--frost-hi); }
-  .stat .t{ font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--silver-dim); margin-top:9px; }
-  #stWalk{ font-size:clamp(1.1rem,3.4vw,1.5rem); line-height:1.25; min-height:1.25em; }
-
-  .admin-actions{ display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 18px; }
-  .guest-list{ display:grid; gap:12px; }
-  .guest{ border:1px solid var(--line-soft); border-radius:18px; padding:20px; background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); transition:border-color .35s, transform .35s var(--ease); }
-  .guest:hover{ border-color:var(--line); transform:translateY(-2px); }
-  .guest-head{ display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; justify-content:space-between; }
-  .guest-name{ font-family:var(--font-display); font-size:1.5rem; line-height:1.15; }
-  .guest-time{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--silver-dim); font-variant-numeric:tabular-nums; }
-  .guest-grid{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:16px; }
-  @media (min-width:680px){ .guest-grid{ grid-template-columns:1fr 1fr; } }
-  .guest-grid .row{ border-top:1px solid var(--line-soft); padding-top:9px; }
-  .guest-grid .k{ font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--silver-dim); }
-  .guest-grid .v{ font-size:14.5px; color:var(--frost); margin-top:3px; overflow-wrap:anywhere; }
-  .del-btn{
-    margin-top:16px; background:transparent; border:1px solid var(--line-soft); color:var(--silver-dim);
-    border-radius:100px; padding:8px 16px; font-size:11px; letter-spacing:.2em; text-transform:uppercase; cursor:pointer;
-    transition:color .3s, border-color .3s, background .3s;
-  }
-  .del-btn:hover, .del-btn.confirm{ color:#FFD7D7; border-color:rgba(255,140,140,.6); background:rgba(255,120,120,.14); }
-  .empty{ border:1px dashed var(--line-soft); border-radius:18px; padding:38px 24px; text-align:center; color:var(--silver-dim); font-family:var(--font-display); font-style:italic; font-size:1.3rem; }
-
-  .toast{
-    position:fixed; left:50%; bottom:26px; transform:translate(-50%,26px);
-    background:rgba(234,245,255,.96); color:#0A1B33; padding:13px 22px; border-radius:100px;
-    font-size:12px; letter-spacing:.14em; text-transform:uppercase; font-weight:700;
-    opacity:0; pointer-events:none; transition:opacity .4s var(--ease), transform .4s var(--ease); z-index:120;
-    max-width:calc(100vw - 40px); text-align:center;
-  }
-  .toast.show{ opacity:1; transform:translate(-50%,0); }
-
-  /* ============================================================
-     ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ
-     ============================================================ */
-  .reveal{ opacity:0; transform:translateY(18px); filter:blur(7px); transition:opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
-  .reveal.in{ opacity:1; transform:none; filter:blur(0); }
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.14s !important; scroll-behavior:auto !important; }
-    .reveal{ opacity:1; transform:none; filter:none; }
-  }
-  ::selection{ background:rgba(143,212,255,.32); color:#fff; }
-
-  /* ============================================================
-     ВАРИАНТ B — «дневная метель» (светлая тема)
-     Включается: ссылкой index.html#variant-b, кнопкой в футере или
-     атрибутом <html lang="ru" data-variant="B">
-     ============================================================ */
-  html[data-variant="B"]{
-    --night-0:#E7EFFA; --night-1:#D9E7F6; --night-2:#B9D2EC;
-    --ice:#2A7CC0; --frost:#1B5590; --frost-hi:#0C2B4C;
-    --silver:#41577A; --silver-dim:#5E759A; --text:#12233D; --amber:#8F5A0D;
-    --line:rgba(30,80,140,.26); --line-soft:rgba(30,80,140,.14);
-    --sky-0:#D3E3F6; --sky-1:#BED5EE; --sky-2:#9FBFE3;
-    --tree-far:#A6BEDD; --tree-mid:#7090B9; --tree-near:#3B5884; --tree-cap:#FFFFFF;
-    --moon:#FFFFFF; --star:#3A5A85;
-  }
-  html[data-variant="B"] body::before{
-    background:
-      radial-gradient(120% 80% at 78% -10%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 62%),
-      radial-gradient(90% 60% at 8% 108%, rgba(255,255,255,.8) 0%, rgba(255,255,255,0) 60%),
-      linear-gradient(180deg,#EDF4FD 0%, #D9E7F6 55%, #E9F1FB 100%);
-  }
-  html[data-variant="B"] .grain{ opacity:.06; mix-blend-mode:multiply; }
-  html[data-variant="B"] .scene .stars circle{ opacity:.35; }
-  html[data-variant="B"] .hero-scene::after{
-    background:
-      linear-gradient(180deg, rgba(231,240,251,.45) 0%, rgba(231,240,251,.08) 30%, rgba(231,240,251,.35) 62%, var(--night-0) 100%),
-      linear-gradient(90deg, rgba(231,240,251,.55) 0%, rgba(231,240,251,0) 60%);
-  }
-  html[data-variant="B"] .chip,
-  html[data-variant="B"] .stat,
-  html[data-variant="B"] .guest,
-  html[data-variant="B"] .thanks,
-  html[data-variant="B"] .pin-card{ background:linear-gradient(160deg, rgba(255,255,255,.82), rgba(255,255,255,.48)); }
-  html[data-variant="B"] .chip:hover{ background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(255,255,255,.6)); }
-  html[data-variant="B"] .chip.is-on{
-    background:linear-gradient(160deg, rgba(42,124,192,.18), rgba(255,255,255,.62));
-    box-shadow:0 26px 60px -30px rgba(24,72,132,.75), inset 0 0 0 1px rgba(42,124,192,.16);
-  }
-  html[data-variant="B"] .chip.is-on .ic{ background:var(--frost-hi); color:#EAF3FF; }
-  html[data-variant="B"] .chip.is-on .tick{ background:var(--frost-hi); border-color:transparent; }
-  html[data-variant="B"] .chip.is-on .tick svg{ color:#EAF3FF; }
-  html[data-variant="B"] .chip.chip-accent{
-    background:linear-gradient(160deg, rgba(242,196,141,.26), rgba(255,255,255,.55));
-    border-color:rgba(160,100,20,.5);
-  }
-  html[data-variant="B"] .chip.chip-accent:hover{ border-color:rgba(160,100,20,.8); }
-  html[data-variant="B"] .chip.chip-accent .ic{ background:rgba(242,196,141,.3); border-color:rgba(160,100,20,.35); }
-  html[data-variant="B"] .chip.chip-accent.is-on{
-    background:linear-gradient(160deg, rgba(242,196,141,.45), rgba(255,255,255,.6));
-    border-color:rgba(160,100,20,.85);
-  }
-  html[data-variant="B"] .chip.chip-accent.is-on .ic{ background:#8F5A0D; color:#FFF4E2; }
-  html[data-variant="B"] .chip.chip-accent.is-on .tick{ background:#8F5A0D; }
-  html[data-variant="B"] .chip.chip-accent.is-on .tick svg{ color:#FFF4E2; }
-  html[data-variant="B"] .btn-solid{ background:var(--frost-hi); color:#EAF3FF; }
-  html[data-variant="B"] .btn-solid:hover{ background:#123E6B; box-shadow:0 24px 50px -22px rgba(24,72,132,.6); }
-  html[data-variant="B"] .btn{ background:rgba(42,124,192,.10); }
-  html[data-variant="B"] .btn-ghost{ background:transparent; }
-  html[data-variant="B"] .field{ background:rgba(255,255,255,.7); }
-  html[data-variant="B"] .field:focus{ background:#fff; box-shadow:0 0 0 4px rgba(42,124,192,.14); }
-  html[data-variant="B"] .dateband{ background:linear-gradient(180deg, rgba(42,124,192,.10), rgba(255,255,255,.32)); }
-  html[data-variant="B"] .admin{ background:linear-gradient(180deg,#EDF4FD, #D9E7F6); }
-  html[data-variant="B"] .thanks::before{ opacity:.5; }
-  html[data-variant="B"] .toast{ background:rgba(12,43,76,.94); color:#EAF3FF; }
-  html[data-variant="B"] .lock-btn:hover{ background:rgba(42,124,192,.12); }
-  html[data-variant="B"] .rail{ background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); border-right-color:rgba(30,80,140,.16); }
-</style>
 <script>
-  /* Переключатель вариантов: index.html#variant-b → Вариант B, иначе Вариант A (запоминается) */
-  (function(){
-    var h = (location.hash || "").toLowerCase();
-    var q = (new URLSearchParams(location.search).get("variant") || "").toLowerCase();
-    var saved = ""; try{ saved = localStorage.getItem("inviteVariant") || ""; }catch(e){}
-    var v = (h === "#variant-b" || q === "b") ? "B" : (h === "#variant-a" || q === "a") ? "A" : (saved === "B" ? "B" : "A");
-    document.documentElement.setAttribute("data-variant", v);
-  })();
+/* ============================================================
+   НАСТРОЙКИ. Всё, что нужно поменять под себя, находится здесь.
+   Меняй только текст в кавычках.
+   ============================================================ */
+
+/* ---------- ШАГ 1. ТЕКСТ ПРИГЛАШЕНИЯ ---------- */
+const PARTY = {
+  date:  "5 января, вторник",         // например: "16 января, суббота"
+  time:  "[укажи время]",             // например: "17:00"
+  place: "Гринн",                     // например: "ул. Снежная, 12, подъезд 3"
+  mapLink: "",                        // необязательно: ссылка на точку в картах, тогда место станет ссылкой
+
+  subtitle: "Буду очень рад разделить этот зимний день с тобой. Заполни небольшую анкету ниже, чтобы мы круто провели время.",
+
+  // Что в программе. Показывается в анкете просто как информация, без выбора.
+  plan: "Бильярд и еда",
+
+  // Варианты ответа на вопрос «Куда после?». Строки можно менять, добавлять и удалять.
+  // Пункт «Свой вариант» с полем для текста добавится сам.
+  walks: [
+    "Центр",
+    "Набережная",
+    "И то и другое"
+  ],
+
+  // Напитки. «Свой вариант» тоже добавится сам.
+  drinks: [
+    "Сок",
+    "Газировка"
+  ]
+};
+
+/* ---------- ШАГ 2. ПАРОЛЬ ДЛЯ СТРАНИЦЫ С ОТВЕТАМИ ---------- */
+const ADMIN_PASSWORD = "1234";
+
+/* ---------- ШАГ 3. КЛЮЧИ FIREBASE ----------
+   Где взять: console.firebase.google.com → твой проект → шестерёнка →
+   Project settings → General → Your apps → значок Web → Register app.
+   Firebase покажет такой же блок firebaseConfig. Перенеси значения сюда.
+
+   Пока здесь стоят заглушки, сайт работает в демо-режиме:
+   ответы видны только в том браузере, где заполнили анкету.
+
+   В России Firebase открывается не у всех операторов. Если ответ
+   не дойдёт до базы, сайт предложит гостю отправить его сообщением. */
+const firebaseConfig = {
+  apiKey:            "ВСТАВЬ_СЮДА_apiKey",
+  authDomain:        "ВСТАВЬ_СЮДА_authDomain",
+  projectId:         "ВСТАВЬ_СЮДА_projectId",
+  storageBucket:     "ВСТАВЬ_СЮДА_storageBucket",
+  messagingSenderId: "ВСТАВЬ_СЮДА_messagingSenderId",
+  appId:             "ВСТАВЬ_СЮДА_appId"
+};
+
+/* ---------- ШАГ 4. ПРАВИЛА БАЗЫ ----------
+   Скопируй всё между линиями в консоль Firebase:
+   Databases & Storage → Firestore → вкладка Rules →
+   вставь вместо старого текста → Publish.
+
+------------------------------------------------------------
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function valid(d) {
+      return d.keys().hasOnly(['name', 'food', 'walk', 'drinks', 'allergy', 'note', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.food is string && d.food.size() <= 20
+        && d.walk is string && d.walk.size() <= 200
+        && d.drinks is list && d.drinks.size() <= 20
+        && d.allergy is string && d.allergy.size() <= 400
+        && d.note is string && d.note.size() <= 600
+        && d.createdAt == request.time;
+    }
+
+    match /guests/{id} {
+      allow create: if valid(request.resource.data);
+      allow read, delete: if true;
+      allow update: if false;
+    }
+  }
+}
+------------------------------------------------------------ */
 </script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@200..600,0..100&display=swap" media="print" onload="this.media='all'">
+
+<style>
+:root{
+  --night:#040817;
+  --ink:#06122b;
+  --snow:#f4f9ff;
+  --text:#dfeafa;
+  --mist:#b7cbe6;
+  --ice:#a3d0ff;
+  --line:rgba(200,224,255,.22);
+  --line-hi:rgba(236,245,255,.86);
+  --cell:rgba(196,221,255,.075);
+  --cell-hi:rgba(196,221,255,.21);
+  --bad:#ffb9c6;
+  --r-lg:26px;
+  --r-md:18px;
+  --r-sm:14px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+[hidden]{display:none!important}
+html{background:var(--night);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100vh;
+  min-height:100svh;
+  font-family:"Geologica",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:1.0625rem;
+  font-weight:350;
+  line-height:1.5;
+  color:var(--text);
+  overflow-x:hidden;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3{font-size:inherit;font-weight:inherit}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:inherit}
+ul,dl{padding:0;list-style:none}
+::selection{background:var(--ice);color:var(--ink)}
+
+/* ---------- Фон: ночь, лес, снег ---------- */
+.sky{
+  position:fixed;top:0;left:0;z-index:0;
+  width:100%;height:100vh;height:100lvh;
+  overflow:hidden;pointer-events:none;
+  background:linear-gradient(#040817,#0c2148 58%,#17345f);
+}
+.sky canvas{position:absolute;top:0;left:0;display:block;width:100%}
+#scene{will-change:transform}
+#snow{height:100%}
+.dim{position:absolute;inset:0;background:#040b20;opacity:0}
+.curtain{
+  position:fixed;inset:0;z-index:20;
+  background:#071430;opacity:0;pointer-events:none;
+  transition:opacity .42s var(--ease);
+}
+.curtain.on{opacity:1;transition-duration:.24s}
+.sprite{position:absolute}
+.page{position:relative;z-index:1}
+
+/* ---------- Матовое стекло ---------- */
+.glass{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:
+    linear-gradient(155deg,rgba(206,228,255,.17),rgba(206,228,255,.05) 38%,rgba(206,228,255,.02) 62%,rgba(206,228,255,.09)),
+    rgba(10,25,57,.58);
+  -webkit-backdrop-filter:blur(16px) saturate(130%);
+  backdrop-filter:blur(16px) saturate(130%);
+  box-shadow:inset 0 1px 0 rgba(238,246,255,.28),0 26px 50px -32px rgba(1,6,20,.95);
+}
+.lite .glass{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background-color:rgba(12,29,65,.9);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background-color:rgba(12,29,65,.9)}
+}
+
+/* Иней по углам главных карточек */
+.frosted{overflow:hidden}
+.frosted>*{position:relative;z-index:1}
+.frosted>.frost{
+  position:absolute;z-index:0;
+  width:220px;height:220px;
+  opacity:.44;pointer-events:none;
+  animation:frost 2.6s var(--ease) backwards;
+}
+.facts>.frost{opacity:.3}
+.frosted>.frost--tr{top:0;right:0;transform-origin:100% 0}
+.frosted>.frost--bl{bottom:0;left:0;transform-origin:0 100%}
+@keyframes frost{from{opacity:0;transform:scale(.5)}}
+
+/* ---------- Снежная шапка ---------- */
+.cap{
+  position:absolute;top:-16px;left:4px;
+  width:calc(100% - 8px);height:28px;
+  overflow:visible;pointer-events:none;
+  opacity:0;
+  transform:scaleY(0);
+  transform-origin:50% 57%;
+  transition:transform .65s cubic-bezier(.3,1.5,.45,1),opacity .18s;
+  filter:drop-shadow(0 2px 2px rgba(3,10,28,.35));
+}
+.fleck{
+  position:absolute;top:-4px;
+  border-radius:50%;background:#fff;pointer-events:none;
+}
+
+/* ---------- Кнопки ---------- */
+.btn{
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:60px;padding:6px 32px 4px;
+  border:0;border-radius:var(--r-md);
+  background:linear-gradient(#c8e3ff,#93c7fc);
+  color:var(--ink);
+  font-size:1.125rem;font-weight:500;line-height:1.2;
+  text-align:center;text-decoration:none;
+  box-shadow:inset 0 -1px 0 rgba(6,18,43,.18),0 18px 34px -20px rgba(1,6,20,.95);
+  cursor:pointer;
+  transition:transform .3s var(--ease),filter .3s;
+}
+.btn:active{transform:scale(.985)}
+.btn:focus-visible{outline:2px solid var(--snow);outline-offset:4px}
+.btn[aria-busy="true"]{filter:saturate(.6) brightness(.86);cursor:progress}
+.btn .cap{opacity:1;transform:none}
+.btn--send{width:100%}
+.btn--send .cap{transform:scaleY(var(--snow-level,0));transition-duration:.9s,.18s}
+
+.mini{
+  min-height:46px;padding:4px 18px;
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  background:rgba(196,221,255,.08);color:var(--snow);
+  font-size:1rem;line-height:1.25;cursor:pointer;
+  transition:background-color .25s,border-color .25s,transform .25s var(--ease);
+}
+.mini:active{transform:scale(.98)}
+.mini:focus-visible,.link:focus-visible,.back:focus-visible,.lock:focus-visible,.fact a:focus-visible{
+  outline:2px solid var(--ice);outline-offset:3px;
+}
+.mini:disabled{opacity:.5;cursor:default}
+.mini--bad{border-color:rgba(255,185,198,.5);color:var(--bad)}
+.link{
+  padding:10px 0;border:0;background:none;color:var(--ice);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;
+  cursor:pointer;
+}
+@media (hover:hover){
+  .btn:hover{filter:brightness(1.06)}
+  .mini:hover:not(:disabled){background:rgba(196,221,255,.16);border-color:rgba(214,232,255,.4)}
+  .link:hover{color:var(--snow)}
+}
+
+/* ---------- Первый экран ---------- */
+.hero{
+  display:flex;flex-direction:column;justify-content:flex-end;
+  max-width:1160px;margin:0 auto;
+  min-height:100vh;min-height:100svh;
+  padding:calc(104px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+}
+.title{color:var(--snow);font-weight:300;font-variation-settings:"SHRP" 100}
+.title span{display:block}
+.title__a{font-size:clamp(1.3rem,6.6vw,3.25rem);line-height:1.15;letter-spacing:-.015em}
+.title__b{font-size:clamp(2.85rem,15vw,7.6rem);line-height:.98;letter-spacing:-.045em;margin:.06em 0 0 -.04em}
+.lead{max-width:34em;margin-top:18px;text-wrap:pretty}
+.facts{margin-top:24px}
+.facts__grid{display:grid;grid-template-columns:1fr 1fr}
+.fact{min-width:0;padding:15px 18px 16px}
+.fact+.fact{border-left:1px solid var(--line)}
+.fact+.fact--wide{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+.fact dt{font-size:.875rem;line-height:1.35;color:var(--mist)}
+.fact dd{margin-top:3px;font-size:1.25rem;line-height:1.3;font-weight:400;color:var(--snow);overflow-wrap:anywhere}
+.fact a{text-decoration-thickness:1px;text-underline-offset:5px}
+.todo{text-decoration:underline dashed rgba(183,203,230,.6);text-decoration-thickness:1px;text-underline-offset:6px}
+.hero .btn{margin-top:30px;width:100%}
+
+.rise{animation:rise 1.1s var(--ease) backwards;animation-delay:calc(var(--i,0)*110ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .95s var(--ease)}
+.js .reveal.in{opacity:1;transform:none}
+.js .leaving .reveal{transform:translateY(-18px);transition-duration:.45s}
+
+/* ---------- Анкета ---------- */
+.h2{
+  color:var(--snow);
+  font-size:clamp(2.1rem,9.4vw,3.4rem);font-weight:300;line-height:1.04;letter-spacing:-.035em;
+  font-variation-settings:"SHRP" 100;
+  text-wrap:balance;
+}
+.ask{max-width:1160px;margin:0 auto;padding:72px 16px 24px}
+.ask__head{padding:0 4px}
+.ask__head p{margin-top:12px;max-width:26em;text-wrap:pretty}
+.form{display:grid;gap:16px;margin-top:28px}
+.q{padding:24px 18px 20px;min-width:0}
+.q__title{
+  display:block;color:var(--snow);
+  font-size:1.375rem;font-weight:400;line-height:1.25;letter-spacing:-.015em;text-wrap:balance;
+}
+.q__hint{margin-top:5px;font-size:.9375rem;color:var(--mist)}
+.plan{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.plan__label{font-size:.9375rem;line-height:1.35;color:var(--mist)}
+.plan .q__title{margin-top:3px}
+
+.field{
+  display:block;width:100%;min-height:56px;margin-top:18px;padding:15px 16px;
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  background:rgba(5,14,36,.5);color:var(--snow);
+  font-size:1.0625rem;line-height:1.4;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .25s,background-color .25s,box-shadow .25s;
+}
+.field::placeholder{color:#93a9c9;opacity:1}
+.field:focus{outline:0;border-color:var(--ice);background:rgba(5,14,36,.72);box-shadow:0 0 0 3px rgba(163,208,255,.24)}
+.field[aria-invalid="true"]{border-color:var(--bad)}
+textarea.field{min-height:108px;resize:vertical}
+.err{margin-top:10px;font-size:.9375rem;line-height:1.4;color:var(--bad)}
+
+/* Варианты ответа */
+.pick{position:relative;display:block;min-width:0;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pick input{position:absolute;top:50%;left:24px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.pick__face{
+  position:relative;display:flex;align-items:center;gap:14px;
+  min-height:60px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--cell);color:var(--text);
+  transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s,transform .3s var(--ease);
+}
+.pick__text{flex:1;min-width:0;font-weight:400;line-height:1.3;text-wrap:pretty}
+.pick:active .pick__face{transform:scale(.982)}
+.pick input:checked+.pick__face{background:var(--cell-hi);border-color:var(--line-hi);color:#fff}
+.pick input:checked+.pick__face .cap{opacity:1;transform:none}
+.pick input:focus-visible+.pick__face{outline:2px solid var(--ice);outline-offset:3px}
+@media (hover:hover){
+  .pick:hover input:not(:checked)+.pick__face{background:rgba(196,221,255,.135)}
+}
+.mark{
+  position:relative;flex:none;width:24px;height:24px;
+  border:1.5px solid rgba(206,227,255,.5);border-radius:50%;
+  transition:background-color .25s,border-color .25s;
+}
+.mark--box{border-radius:8px}
+.mark::after{
+  content:"";position:absolute;left:5.5px;top:5.5px;width:10px;height:6px;
+  border:solid var(--ink);border-width:0 0 2px 2px;
+  transform:rotate(-45deg) scale(0);
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1);
+}
+.pick input:checked+.pick__face .mark{background:var(--snow);border-color:var(--snow)}
+.pick input:checked+.pick__face .mark::after{transform:rotate(-45deg) scale(1)}
+
+.food{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:24px}
+.stack{display:grid;gap:18px;margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:18px 10px;margin-top:24px}
+
+.pick--tile .pick__face{
+  flex-direction:column;align-items:flex-start;justify-content:space-between;
+  height:100%;min-height:172px;padding:22px 14px 15px;
+}
+.pick--tile .pick__text{flex:none}
+.pick--tile .mark{position:absolute;top:13px;right:13px}
+.art{display:block;width:100%;height:94px;overflow:visible;transition:transform .6s var(--ease)}
+.pick input:checked+.pick__face .art{transform:translateY(-2px) scale(1.03)}
+.trio{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:4px 6px;flex:none;width:100%;max-width:110px;height:94px}
+.trio .art{height:45px}
+.trio .art:first-child{grid-column:1/-1;justify-self:center;width:calc(50% - 3px)}
+.pick--chip .pick__face{min-height:50px;padding:11px 16px 11px 12px;gap:10px;border-radius:16px}
+
+/* «Свой вариант» в вопросе «Куда после?»: пунктирная рамка, подсказка, карандаш и мягкая пульсация */
+.pick--own .pick__face{
+  border:1.5px dashed rgba(163,208,255,.85);
+  background:linear-gradient(100deg,rgba(163,208,255,.22),rgba(163,208,255,.07));
+  color:var(--snow);
+  animation:ring 2.8s ease-out infinite;
+}
+.pick--own input:checked+.pick__face{border-style:solid;animation:none}
+.lite .pick--own .pick__face{animation:none}
+.pick__sub{display:block;margin-top:2px;font-size:.9375rem;font-weight:350;line-height:1.35;color:var(--mist)}
+.pick__pen{flex:none;width:22px;height:22px;color:var(--ice)}
+@keyframes ring{
+  0%{box-shadow:0 0 0 0 rgba(163,208,255,.5)}
+  70%,100%{box-shadow:0 0 0 10px rgba(163,208,255,0)}
+}
+
+.own{
+  display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  transition:grid-template-rows .45s var(--ease),opacity .3s,visibility 0s .45s;
+}
+.own>div{min-height:0;overflow:hidden;padding:0 4px;margin:0 -4px}
+.own .field{margin:18px 0 4px}
+.own.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+
+.finish{padding:28px 2px 0}
+.left{margin-top:16px;color:var(--text);text-align:center;text-wrap:balance}
+.finish .err{
+  padding:12px 16px;border:1px solid rgba(255,185,198,.4);border-radius:var(--r-sm);
+  background:rgba(8,18,44,.78);
+}
+.rescue{
+  margin-top:12px;padding:16px;
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  background:rgba(8,18,44,.78);
+}
+.rescue .mini{width:100%;min-height:52px;margin-top:12px}
+.rescue__note{margin-top:10px;font-size:.9375rem;line-height:1.4;color:var(--mist)}
+.rescue__note:empty{display:none}
+.rescue .field{min-height:190px;margin-top:12px}
+.demo{
+  margin-top:18px;padding:13px 16px;
+  border:1px dashed rgba(200,224,255,.4);border-radius:var(--r-sm);
+  background:rgba(7,18,44,.7);
+  font-size:.9375rem;line-height:1.45;color:var(--mist);
+}
+
+/* ---------- Спасибо ---------- */
+.thanks{
+  display:grid;align-content:center;
+  max-width:820px;margin:0 auto;
+  min-height:80vh;min-height:80svh;
+  padding:56px 16px 24px;outline:0;
+}
+.thanks__card{padding:40px 22px 26px}
+.thanks__title{font-size:clamp(2.4rem,11vw,4.6rem);overflow-wrap:anywhere}
+.thanks__text{margin-top:16px;font-size:1.1875rem;max-width:24em;text-wrap:pretty}
+.thanks__facts{margin-top:28px;border-top:1px solid var(--line)}
+.thanks__facts div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.thanks__facts dt{color:var(--mist)}
+.thanks__facts dd{color:var(--snow);overflow-wrap:anywhere}
+.thanks .link{margin-top:16px}
+
+/* ---------- Подвал с замком ---------- */
+.foot{display:flex;justify-content:center;padding:36px 16px calc(24px + env(safe-area-inset-bottom))}
+.lock{
+  display:grid;place-items:center;width:48px;height:48px;padding:0;
+  border:0;border-radius:50%;background:none;color:rgba(214,231,255,.56);
+  cursor:pointer;transition:color .3s,background-color .3s;
+}
+.ico{display:block;width:22px;height:22px}
+@media (hover:hover){.lock:hover{color:var(--snow);background:rgba(196,221,255,.12)}}
+
+/* ---------- Ответы гостей ---------- */
+.admin{
+  max-width:1160px;margin:0 auto;
+  min-height:100vh;min-height:100svh;
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(56px + env(safe-area-inset-bottom));
+}
+.back{
+  display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 10px 0 2px;
+  border:0;border-radius:12px;background:none;color:var(--text);cursor:pointer;
+}
+.gate{display:grid;place-items:center;min-height:calc(100vh - 170px);min-height:calc(100svh - 170px)}
+.gate__card{width:min(100%,420px);padding:34px 22px 24px}
+.gate__card.no{animation:shake .42s}
+.gate__lock{display:block;width:34px;height:34px;color:var(--ice)}
+.gate__card .h2{margin-top:18px;font-size:2.25rem}
+.gate__card label{display:block;margin-top:10px}
+.gate__card .btn{width:100%;margin-top:16px}
+#pin{letter-spacing:.18em}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.board{padding-top:18px}
+.board__head{display:grid;gap:18px}
+.board__acts{display:flex;flex-wrap:wrap;gap:10px}
+.status{margin-top:16px}
+.status:empty{display:none}
+.status--bad{color:var(--bad)}
+.manual{min-height:220px}
+
+.sum{margin-top:22px;padding:4px 20px}
+.sum__cell{padding:20px 0;min-width:0}
+.sum__cell+.sum__cell{border-top:1px solid var(--line)}
+.sum__total{display:flex;align-items:baseline;gap:12px}
+.sum b,.sum__big{
+  color:var(--snow);font-weight:250;line-height:.95;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;font-variation-settings:"SHRP" 100;
+}
+.sum__big{font-size:4.5rem}
+.sum__note{color:var(--mist);font-size:1rem}
+.versus{display:flex;justify-content:space-between;gap:16px}
+.versus b{display:block;font-size:2.75rem;margin-bottom:6px}
+.versus p:first-child b{color:var(--ice)}
+.versus p:nth-child(2){text-align:center}
+.versus p:last-child{text-align:right}
+.versus p:last-child b{color:#5f9be6}
+.duel{display:flex;gap:3px;height:12px;margin:16px 0 12px;border-radius:99px;overflow:hidden;background:rgba(196,221,255,.12)}
+.duel i{flex:0 0 0px;min-width:0;transition:flex-grow .7s var(--ease)}
+#d-sushi{background:var(--ice)}
+#d-all{background:rgba(163,208,255,.38)}
+#d-pizza{background:var(--snow)}
+#d-mac{background:#5f9be6}
+.sum__lead{margin-top:4px;font-size:1.375rem;line-height:1.25;font-weight:400;color:var(--snow);overflow-wrap:anywhere;text-wrap:balance}
+.bars{display:grid;gap:12px;margin-top:16px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;font-size:.9375rem;line-height:1.35}
+.bars span{overflow-wrap:anywhere}
+.bars i{
+  grid-column:1/-1;height:5px;border-radius:9px;
+  background:linear-gradient(90deg,var(--ice) var(--w),rgba(196,221,255,.14) var(--w));
+}
+
+.empty{margin-top:16px;padding:28px 22px;text-wrap:pretty}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start;gap:16px;margin-top:16px}
+.guest{padding:22px 20px 16px;min-width:0}
+.guest__name{font-size:1.375rem;font-weight:400;line-height:1.2;color:var(--snow);overflow-wrap:anywhere}
+.guest__time{margin-top:3px;font-size:.9375rem;color:var(--mist)}
+.rows{display:grid;gap:11px;margin-top:18px}
+.rows div{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:14px;line-height:1.35}
+.rows dt{font-size:.9375rem;color:var(--mist)}
+.rows dd{color:var(--snow);overflow-wrap:anywhere;white-space:pre-line}
+.rows .none{color:rgba(183,203,230,.7)}
+.guest__foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.guest__foot p{flex-basis:100%;line-height:1.35}
+
+.broken{position:relative;z-index:30;padding:18px 20px;background:#ffb9c6;color:var(--ink)}
+.noscript{position:relative;z-index:2;padding:20px;text-align:center}
+
+/* ---------- Планшеты и компьютеры ---------- */
+@media (min-width:600px){
+  .hero{padding-left:32px;padding-right:32px}
+  .hero .btn{width:auto;align-self:flex-start}
+  .ask,.thanks,.admin{padding-left:32px;padding-right:32px}
+  .q{padding:32px 30px 30px}
+  .pick--tile .pick__face{padding:26px 20px 18px;min-height:204px}
+  .art{height:118px}
+  .trio{max-width:136px;height:118px}
+  .trio .art{height:56px}
+  .thanks__card{padding:56px 48px 36px}
+  .gate__card{padding:40px 34px 32px}
+}
+@media (min-width:900px){
+  .hero{
+    display:grid;grid-template-columns:1fr auto;align-content:end;column-gap:48px;
+    padding:140px 40px 56px;
+  }
+  .title{grid-column:1/-1}
+  .lead{margin-top:26px;font-size:1.1875rem;max-width:33em}
+  .hero .btn{grid-column:2;grid-row:2;align-self:end;margin-top:0;min-width:240px}
+  .facts{grid-column:1/-1;margin-top:40px}
+  .facts__grid{grid-template-columns:1fr 1fr 1.7fr}
+  .fact{padding:24px 28px 26px}
+  .fact dd{font-size:1.5rem}
+  .fact+.fact--wide{grid-column:auto;border-top:0;border-left:1px solid var(--line)}
+
+  .ask{
+    display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);align-items:start;gap:64px;
+    padding:120px 40px 40px;
+  }
+  .ask__head{position:sticky;top:56px;padding:0}
+  .form{margin-top:0;gap:20px}
+  .q{padding:36px 36px 34px}
+
+  .admin{padding-left:40px;padding-right:40px}
+  .board__head{grid-template-columns:1fr auto;align-items:end}
+  .sum{display:grid;grid-template-columns:.75fr 1.25fr 1.3fr;padding:12px 8px}
+  .sum__cell{padding:24px 28px}
+  .sum__cell+.sum__cell{border-top:0;border-left:1px solid var(--line)}
+  .sum__total{display:block}
+  .sum__big{font-size:6rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 
-<canvas id="snow" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-
-<!-- ЛЕВАЯ РЕЙКА -->
-<div class="rail" aria-hidden="true">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6 4 18M8.5 3.8 12 6l3.5-2.2M8.5 20.2 12 18l3.5 2.2M3.8 8.5 6 12l-2.2 3.5M20.2 8.5 18 12l2.2 3.5"/></svg>
-  <div class="rail-mid">Зимний день рождения · 5 января</div>
-  <div class="rail-year">2027</div>
+<div class="sky" id="sky" aria-hidden="true">
+  <canvas id="scene"></canvas>
+  <div class="dim" id="dim"></div>
+  <canvas id="snow"></canvas>
 </div>
+<div class="curtain" id="curtain" aria-hidden="true"></div>
 
-<main class="shell">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="capFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#eef6ff"/>
+      <stop offset="1" stop-color="#b9d3f2"/>
+    </linearGradient>
+  </defs>
 
-  <!-- ================= ГЕРОЙ ================= -->
-  <section class="hero" id="top">
-    <div class="hero-scene" aria-hidden="true">
-      <svg class="scene" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stop-color="#CFE9FF" stop-opacity=".55"/>
-            <stop offset="1" stop-color="#CFE9FF" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#CFE9FF" stop-opacity="0"/>
-            <stop offset="1" stop-color="#CFE9FF" stop-opacity=".55"/>
-          </linearGradient>
-          <g id="pine">
-            <path d="M0 -12 L36 62 L19 62 L50 126 L29 126 L66 198 L-66 198 L-29 126 L-50 126 L-19 62 L-36 62 Z"/>
-            <rect x="-7" y="196" width="14" height="30" rx="4"/>
-            <path class="cap" d="M0 -12 L22 36 L0 28 L-22 36 Z"/>
-          </g>
-        </defs>
-        <g class="stars">
-          <circle cx="120" cy="90" r="1.4" opacity=".9"/><circle cx="320" cy="160" r="1.1" opacity=".7"/>
-          <circle cx="510" cy="60" r="1.2" opacity=".8"/><circle cx="690" cy="210" r="1" opacity=".6"/>
-          <circle cx="860" cy="80" r="1.5" opacity=".9"/><circle cx="990" cy="250" r="1.1" opacity=".7"/>
-          <circle cx="1290" cy="70" r="1.3" opacity=".8"/><circle cx="1390" cy="200" r="1" opacity=".6"/>
-          <circle cx="420" cy="300" r="1" opacity=".5"/><circle cx="1180" cy="330" r="1.1" opacity=".6"/>
-        </g>
-        <circle cx="1130" cy="150" r="230" fill="url(#moonGlow)"/>
-        <circle class="moon" cx="1130" cy="150" r="44"/>
-        <rect x="0" y="560" width="1440" height="80" fill="url(#ground)"/>
-        <g class="trees far">
-          <use href="#pine" transform="translate(40 486) scale(.46)"/><use href="#pine" transform="translate(120 468) scale(.54)"/>
-          <use href="#pine" transform="translate(205 491) scale(.44)"/><use href="#pine" transform="translate(290 463) scale(.56)"/>
-          <use href="#pine" transform="translate(375 482) scale(.48)"/><use href="#pine" transform="translate(455 472) scale(.52)"/>
-          <use href="#pine" transform="translate(540 488) scale(.45)"/><use href="#pine" transform="translate(620 459) scale(.58)"/>
-          <use href="#pine" transform="translate(700 484) scale(.47)"/><use href="#pine" transform="translate(780 470) scale(.53)"/>
-          <use href="#pine" transform="translate(860 491) scale(.44)"/><use href="#pine" transform="translate(940 461) scale(.57)"/>
-          <use href="#pine" transform="translate(1020 477) scale(.5)"/><use href="#pine" transform="translate(1100 486) scale(.46)"/>
-          <use href="#pine" transform="translate(1180 466) scale(.55)"/><use href="#pine" transform="translate(1265 482) scale(.48)"/>
-          <use href="#pine" transform="translate(1345 472) scale(.52)"/><use href="#pine" transform="translate(1420 488) scale(.45)"/>
-        </g>
-        <g class="trees mid">
-          <use href="#pine" transform="translate(90 440) scale(.82)"/><use href="#pine" transform="translate(260 422) scale(.9)"/>
-          <use href="#pine" transform="translate(420 449) scale(.78)"/><use href="#pine" transform="translate(600 417) scale(.92)"/>
-          <use href="#pine" transform="translate(770 435) scale(.84)"/><use href="#pine" transform="translate(930 426) scale(.88)"/>
-          <use href="#pine" transform="translate(1090 444) scale(.8)"/><use href="#pine" transform="translate(1250 422) scale(.9)"/>
-          <use href="#pine" transform="translate(1400 440) scale(.82)"/>
-        </g>
-        <g class="trees near">
-          <use href="#pine" transform="translate(170 406) scale(1.3)"/><use href="#pine" transform="translate(520 372) scale(1.45)"/>
-          <use href="#pine" transform="translate(860 411) scale(1.28)"/><use href="#pine" transform="translate(1180 361) scale(1.5)"/>
-          <use href="#pine" transform="translate(1400 406) scale(1.3)"/>
-        </g>
-      </svg>
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <path d="M8 11V8a4 4 0 0 1 8 0v3M7.5 11h9A2.5 2.5 0 0 1 19 13.500v4A2.500 2.500 0 0 1 16.500 20h-9A2.500 2.500 0 0 1 5 17.500v-4A2.500 2.500 0 0 1 7.500 11zM12 14.700v1.800" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-pen" viewBox="0 0 24 24">
+    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="a-sushi" viewBox="0 0 120 104" preserveAspectRatio="xMinYMid meet">
+    <g fill="#0d2148" stroke="#d3e6fd" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M58 36v19c0 7 10.300 12.600 23 12.600s23-5.600 23-12.600V36z"/>
+      <ellipse cx="81" cy="36" rx="23" ry="12.600"/>
+    </g>
+    <ellipse cx="81" cy="36" rx="19.400" ry="10.200" fill="#f4f9ff"/>
+    <ellipse cx="81" cy="36" rx="8.600" ry="4.700" fill="#7db7f6"/>
+    <path d="M81 31.300a8.600 4.700 0 0 1 0 9.400z" fill="#cfe5ff"/>
+    <path d="M67 33.500l2.600-1.200M72.500 43l2.700 1M91 43.200l2.600-1.300M93.500 31.500l2.300 1.500" fill="none" stroke="#b3cdec" stroke-width="1.500" stroke-linecap="round"/>
+    <g fill="#0d2148" stroke="#d3e6fd" stroke-width="1.600" stroke-linejoin="round">
+      <path d="M12 46v23c0 8.300 12.500 15 28 15s28-6.700 28-15V46z"/>
+      <ellipse cx="40" cy="46" rx="28" ry="15"/>
+    </g>
+    <ellipse cx="40" cy="46" rx="23.800" ry="12.300" fill="#f4f9ff"/>
+    <ellipse cx="40" cy="46" rx="10.800" ry="5.800" fill="#7db7f6"/>
+    <path d="M40 40.200a10.800 5.800 0 0 0 0 11.600z" fill="#b4d8ff"/>
+    <path d="M22.500 43.500l3-1.400M28.500 54.600l3 1.100M51.600 54.800l3-1.400M55 40.600l2.700 1.700M37 36.400l3-.3" fill="none" stroke="#b3cdec" stroke-width="1.500" stroke-linecap="round"/>
+    <path d="M18.500 64c1.800 4.600 6.600 8.200 13 10" fill="none" stroke="#5f93d3" stroke-width="1.600" stroke-linecap="round"/>
+    <path d="M10 93l102-14" stroke="#e8f2ff" stroke-width="3.200" stroke-linecap="round"/>
+    <path d="M14 100l100-10" stroke="#93bfee" stroke-width="3.200" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="a-mac" viewBox="0 0 120 104" preserveAspectRatio="xMinYMid meet">
+    <path d="M87.5 53l-1.5-17M98 53l1-21M107 53l3.5-15" fill="none" stroke="#cfe5ff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M92.5 53l-.5-25M103.5 53l2-26" fill="none" stroke="#f4f9ff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M83 52h27l-3 31H86z" fill="#0d2148" stroke="#d3e6fd" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="96.5" cy="67" r="3.6" fill="#7db7f6"/>
+    <path d="M14 73h64v3c0 4-3.5 7-8 7H22c-4.5 0-8-3-8-7z" fill="#f4f9ff"/>
+    <rect x="13" y="60" width="66" height="11" rx="5.5" fill="#0d2148" stroke="#d3e6fd" stroke-width="1.6"/>
+    <path d="M16 57.5h60v3.5H64l-7 6.5-7-6.5H16z" fill="#cfe5ff"/>
+    <path d="M13 54q5.5 5 11 0t11 0 11 0 11 0 11 0 11 0" fill="none" stroke="#7db7f6" stroke-width="4" stroke-linecap="round"/>
+    <path d="M14 50c0-16 14.5-26 32-26s32 10 32 26z" fill="#f4f9ff"/>
+    <path d="M14 50c0-2 .2-4 .7-6h62.6c.5 2 .7 4 .7 6z" fill="#dcebfd"/>
+    <path d="M33 34l3-1.2M45 29.5h3.2M57 34l3 1.3M39.5 40l3-.6M52 40.5l3 .7" fill="none" stroke="#93bfee" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="a-pizza" viewBox="0 0 120 104" preserveAspectRatio="xMinYMid meet">
+    <g transform="rotate(-12 60 52)">
+      <path d="M34.600 50c-.8 7-.4 16 3.200 16 2.800 0 3.400-3 3.200-7z" fill="#dcebfd"/>
+      <path d="M24 31c18-12 54-12 72 0L64.500 93c-1.900 3.800-7.100 3.800-9 0z" fill="#f4f9ff"/>
+      <path d="M24 31l31.500 62c1 2 2.700 3 4.500 2.900L31 33z" fill="#c3dcf8"/>
+      <g fill="#6aa7ea">
+        <circle cx="47" cy="43" r="8"/>
+        <circle cx="74" cy="44" r="7.400"/>
+        <circle cx="61" cy="66" r="6.800"/>
+      </g>
+      <g fill="none" stroke="#b0d4fc" stroke-width="1.500" stroke-linecap="round">
+        <path d="M42.500 42a4.800 4.800 0 0 1 4-3.800M70 43a4.400 4.400 0 0 1 3.700-3.500M57.300 65a4 4 0 0 1 3.300-3.100"/>
+      </g>
+      <g fill="none" stroke="#17386c" stroke-width="2.200">
+        <circle cx="60.500" cy="49" r="3"/>
+        <circle cx="52.500" cy="58" r="2.500"/>
+        <circle cx="70.500" cy="57.500" r="2.400"/>
+      </g>
+      <path d="M19 33c19-20 63-20 82 0" fill="none" stroke="#cfe2f9" stroke-width="13" stroke-linecap="round"/>
+      <path d="M22 38.500c19-14 57-14 76 0" fill="none" stroke="#8fb9ea" stroke-width="1.600" stroke-linecap="round"/>
+      <path d="M22 29.500c18-15.500 58-15.500 76 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </symbol>
+
+</svg>
+
+<noscript><p class="noscript">Чтобы увидеть приглашение и заполнить анкету, включи JavaScript в браузере.</p></noscript>
+
+<!-- ============================================================
+     ВКЛАДКА 1. ПРИГЛАШЕНИЕ
+     ============================================================ -->
+<main class="page" id="view-invite">
+
+  <section class="hero">
+    <h1 class="title">
+      <span class="title__a rise" style="--i:0">Приглашаю тебя на мой</span>
+      <span class="title__b rise" style="--i:1">День Рождения!</span>
+    </h1>
+    <p class="lead rise" id="lead" style="--i:2"></p>
+    <div class="facts glass frosted rise" style="--i:3">
+      <dl class="facts__grid">
+        <div class="fact"><dt>Дата</dt><dd data-party="date"></dd></div>
+        <div class="fact"><dt>Время сбора</dt><dd data-party="time"></dd></div>
+        <div class="fact fact--wide"><dt>Место встречи</dt><dd data-party="place"></dd></div>
+      </dl>
+    </div>
+    <a class="btn rise" id="cta" href="#anketa" style="--i:4" data-cap><span id="cta-text">Заполнить анкету</span></a>
+  </section>
+
+  <section class="ask" id="anketa" aria-labelledby="ask-title">
+    <div class="ask__head reveal">
+      <h2 class="h2" id="ask-title">Небольшая анкета</h2>
+      <p>Обязательно только имя. На остальное отвечай, если хочешь.</p>
     </div>
 
-    <div class="hero-inner">
-      <p class="kicker">Зимний день <span class="dot">·</span> 2027 <span class="dot">·</span> Только для своих</p>
-      <h1>Приглашаю тебя<br>на мой <span class="frost-word">День</span><br><em>Рождения!</em></h1>
-      <p class="hero-lead">Буду очень рад разделить этот зимний день с тобой. Заполни небольшую анкету ниже, чтобы мы круто провели время.</p>
-      <div class="hero-cta">
-        <a class="btn btn-solid" href="#anketa">Заполнить анкету</a>
-        <a class="btn btn-ghost" href="#details">Когда и где</a>
+    <form class="form" id="form" novalidate>
+
+      <!-- 1. Имя -->
+      <div class="q glass reveal">
+        <label class="q__title" for="name">Как тебя зовут?</label>
+        <input class="field" id="name" name="name" type="text" maxlength="60" required
+               autocomplete="name" autocapitalize="words" enterkeyhint="done"
+               placeholder="Имя и фамилия или ник" aria-describedby="err-name">
+        <p class="err" id="err-name" role="alert" hidden></p>
       </div>
+
+      <!-- 2. Еда -->
+      <div class="q glass reveal" role="radiogroup" aria-labelledby="q-food">
+        <h3 class="q__title" id="q-food">Главный вопрос вечера: суши или пицца?</h3>
+        <div class="food">
+          <label class="pick pick--tile">
+            <input type="radio" name="food" value="sushi">
+            <span class="pick__face">
+              <svg class="art" aria-hidden="true"><use href="#a-sushi"/></svg>
+              <span class="pick__text">Суши и роллы</span>
+              <span class="mark"></span>
+            </span>
+          </label>
+          <label class="pick pick--tile">
+            <input type="radio" name="food" value="pizza">
+            <span class="pick__face">
+              <svg class="art" aria-hidden="true"><use href="#a-pizza"/></svg>
+              <span class="pick__text">Горячая пицца</span>
+              <span class="mark"></span>
+            </span>
+          </label>
+          <label class="pick pick--tile">
+            <input type="radio" name="food" value="mac">
+            <span class="pick__face">
+              <svg class="art" aria-hidden="true"><use href="#a-mac"/></svg>
+              <span class="pick__text">Мак</span>
+              <span class="mark"></span>
+            </span>
+          </label>
+          <label class="pick pick--tile">
+            <input type="radio" name="food" value="all">
+            <span class="pick__face">
+              <span class="trio">
+                <svg class="art" aria-hidden="true"><use href="#a-sushi"/></svg>
+                <svg class="art" aria-hidden="true"><use href="#a-pizza"/></svg>
+                <svg class="art" aria-hidden="true"><use href="#a-mac"/></svg>
+              </span>
+              <span class="pick__text">Я за любой кипиш, возьмем всё!</span>
+              <span class="mark"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Программа (просто информация) и вопрос «Куда после?» (тексты берутся из настроек) -->
+      <div class="q glass reveal">
+        <div class="plan">
+          <p class="plan__label">В программе</p>
+          <p class="q__title" data-party="plan"></p>
+        </div>
+        <h3 class="q__title" id="q-walk">Куда после?</h3>
+        <div class="stack" id="walks" role="radiogroup" aria-labelledby="q-walk"></div>
+        <div class="own" id="own-walk"><div>
+          <input class="field" id="walk-own" name="walkOwn" type="text" maxlength="100" enterkeyhint="done"
+                 placeholder="Например: каток или горка" aria-label="Свой вариант, куда пойти после" aria-describedby="err-walk">
+          <p class="err" id="err-walk" role="alert" hidden></p>
+        </div></div>
+      </div>
+
+      <!-- 4. Напитки (варианты берутся из настроек) -->
+      <div class="q glass reveal" role="group" aria-labelledby="q-drink">
+        <h3 class="q__title" id="q-drink">Что будем пить?</h3>
+        <p class="q__hint">Можно выбрать несколько</p>
+        <div class="chips" id="drinks"></div>
+        <div class="own" id="own-drink"><div>
+          <input class="field" id="drink-own" name="drinksOwn" type="text" maxlength="100" enterkeyhint="done"
+                 placeholder="Например: вишнёвый морс" aria-label="Свой вариант напитка" aria-describedby="err-drink">
+          <p class="err" id="err-drink" role="alert" hidden></p>
+        </div></div>
+      </div>
+
+      <!-- 5. Аллергии -->
+      <div class="q glass reveal">
+        <label class="q__title" for="allergy">Есть ли у тебя аллергия на продукты или особые пожелания к еде?</label>
+        <textarea class="field" id="allergy" name="allergy" rows="3" maxlength="400"
+                  placeholder="Например: без орехов, не ем острое"></textarea>
+      </div>
+
+      <!-- 6. Свободное поле, по желанию -->
+      <div class="q glass reveal">
+        <label class="q__title" for="note">Если я что-то не спросил, о чём ты хотел(а) сказать, напиши здесь</label>
+        <p class="q__hint">По желанию</p>
+        <textarea class="field" id="note" name="note" rows="3" maxlength="600"></textarea>
+      </div>
+
+      <div class="finish reveal">
+        <button class="btn btn--send" id="send" type="submit" data-cap><span id="send-text">Отправить ответ</span></button>
+        <p class="left" id="left"></p>
+        <p class="err" id="form-err" role="alert" hidden></p>
+        <div class="rescue" id="rescue" hidden>
+          <p>Если снова не выйдет, отправь ответ сообщением тому, кто тебя пригласил.</p>
+          <button class="mini" id="rescue-btn" type="button">Отправить ответ сообщением</button>
+          <p class="rescue__note" id="rescue-note" role="status"></p>
+          <textarea class="field" id="rescue-text" readonly hidden aria-label="Твой ответ текстом"></textarea>
+        </div>
+        <p class="demo" data-demo hidden>Демо-режим: ответы сохраняются только в этом браузере. Чтобы получать их от друзей, вставь ключи Firebase в начало файла index.html.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="thanks" id="thanks" tabindex="-1" hidden>
+    <div class="thanks__card glass frosted reveal">
+      <h2 class="h2 thanks__title">Спасибо, <span id="thanks-name"></span>!</h2>
+      <p class="thanks__text">Твой ответ записан. До встречи на празднике!</p>
+      <dl class="thanks__facts">
+        <div><dt>Дата</dt><dd data-party="date"></dd></div>
+        <div><dt>Время сбора</dt><dd data-party="time"></dd></div>
+        <div><dt>Место встречи</dt><dd data-party="place"></dd></div>
+      </dl>
+      <button class="link" id="again" type="button">Заполнить анкету ещё раз</button>
     </div>
   </section>
 
-  <!-- ================= ЛЕНТА ДАТЫ ================= -->
-  <div class="dateband reveal" id="details">
-    <div class="dateband-grid">
-      <div class="datecell">
-        <div class="lbl">Дата</div>
-        <div class="val">Вторник,<br>5 января</div>
-        <div class="sub">2027 год · первые дни зимних каникул — гуляем до позднего вечера</div>
-      </div>
-      <div class="datecell">
-        <div class="lbl">Время сбора</div>
-        <div class="val">17:00</div>
-        <div class="sub">Собираемся к пяти, официальный старт — в 17:30</div>
-      </div>
-      <div class="datecell">
-        <div class="lbl">Место встречи</div>
-        <div class="val">«Гринн»</div>
-        <div class="sub">Встречаемся у главного входа · точное место пришлю в чате</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= АНКЕТА ================= -->
-  <section id="anketa">
-    <div class="section-head reveal">
-      <p class="kicker">Анкета гостя <span class="dot">·</span> 6 вопросов <span class="dot">·</span> ~1 минута</p>
-      <h2>Пара вопросов,<br>чтобы вечер получился<br>идеальным</h2>
-      <p>Ничего сложного: нажимай на карточки и впиши пару строчек. Передумал — нажми на выбранную карточку ещё раз, и выбор снимется. Всё, что ты напишешь, увидит только я.</p>
-    </div>
-
-    <div class="form-wrap">
-      <form id="guestForm" novalidate>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">01 / Имя</span>
-            <h3 class="q-title">Как тебя зовут?<span class="req">обязательно</span></h3>
-            <p class="q-hint">Имя и фамилия или ник — чтобы я точно знал, кого ждать у входа.</p>
-          </div>
-          <div class="q-body">
-            <input class="field" type="text" id="name" name="name" placeholder="Например: Аня Соколова" autocomplete="name" maxlength="60">
-            <p class="err" id="err-name">Пожалуйста, впиши имя — без него я не пойму, кто это.</p>
-          </div>
-        </div>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">02 / Еда</span>
-            <h3 class="q-title">Главный вопрос вечера: суши или пицца?<span class="req">обязательно</span></h3>
-            <p class="q-hint">Заказывать буду по большинству голосов — твой выбор реально важен.</p>
-          </div>
-          <div class="q-body">
-            <div class="chips two" id="foodGroup">
-              <label class="chip">
-                <input type="radio" name="food" value="Суши и роллы">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M4.8 12h14.4M12 4.8v14.4"/></svg></span>
-                <span class="txt"><strong>Суши и роллы</strong><span>Сеты, запечённые роллы, имбирь и васаби</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="radio" name="food" value="Горячая пицца">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.4 21 20H3z"/><circle cx="11.2" cy="13.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.4" cy="16.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="9.6" cy="17" r="1" fill="currentColor" stroke="none"/></svg></span>
-                <span class="txt"><strong>Горячая пицца</strong><span>Только из печи, с тянущимся сыром</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="radio" name="food" value="Мак">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5c0-2.8 3.6-4.5 8-4.5s8 1.7 8 4.5z"/><path d="M4 12.5h16"/><path d="M5 15.5h14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M8.5 7.6h.01M12 6.9h.01M15.5 7.6h.01"/></svg></span>
-                <span class="txt"><strong>Мак</strong><span>Бургеры, картошка фри и наггетсы</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="radio" name="food" value="Возьмём всё">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/><circle cx="12" cy="12" r="2.9"/></svg></span>
-                <span class="txt"><strong>Я за любой кипиш, возьмём всё!</strong><span>Суши + пицца + десерт. Пусть стол ломится</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-            </div>
-            <p class="err" id="err-food">Выбери один вариант — это главный вопрос вечера!</p>
-          </div>
-        </div>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">03 / После</span>
-            <h3 class="q-title">Куда пойдём после?</h3>
-            <p class="q-hint">Когда наиграемся и поедим — выдвигаемся дальше. Голосуем за маршрут, победивший и выберем.</p>
-          </div>
-          <div class="q-body">
-            <div class="info-card" role="note">
-              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="14.5" r="5"/><circle cx="10" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><path d="M4 3.5 11.2 10.7"/></svg></span>
-              <span class="txt"><span class="tag">План на вечер · не выбор, просто информация</span><strong>Бильярд и еда</strong><span>В «Гринне» играем в бильярд и ужинаем вместе. А потом — прогулка, её выбираем ниже.</span></span>
-            </div>
-            <div class="chips two" id="walkGroup">
-              <label class="chip">
-                <input type="radio" name="walk" value="Центр">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9.5l5-3V20M9 20V6.5l6 3V20M15 20v-8h5v8M3 20h18"/><path d="M6.5 11.5h.01M6.5 14.5h.01M11.5 11.5h.01M11.5 14.5h.01M11.5 17.5h.01"/></svg></span>
-                <span class="txt"><strong>Центр</strong><span>Огни витрин, старые улицы и красивые фото</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="radio" name="walk" value="Набережная">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 17c2 0 2-1.6 4-1.6S9 17 11 17s2-1.6 4-1.6S17 17 19 17"/><path d="M5 13.2V7.5l7-3.6 7 3.6v5.7"/><path d="M9.6 13.2V9.8h4.8v3.4"/></svg></span>
-                <span class="txt"><strong>Набережная</strong><span>Огни на воде и свежий морозный воздух</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip" style="grid-column:1/-1">
-                <input type="radio" name="walk" value="Центр и набережная">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8v8H3z"/><path d="M13 11h8v8h-8z"/><path d="M11 9l2 2M8.5 13H5.5"/></svg></span>
-                <span class="txt"><strong>И то, и другое</strong><span>Сначала центр, потом набережная — маршрут подлиннее</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip chip-accent" style="grid-column:1/-1">
-                <input type="radio" name="walk" value="__custom__">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.2l2.5 5.5 6 .6-4.5 4 1.3 5.9L12 16.3l-5.3 2.9 1.3-5.9-4.5-4 6-.6z"/></svg></span>
-                <span class="txt"><strong>Свой вариант</strong><span>Есть идея получше? Напиши — такие предложения часто оказываются лучшими</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-            </div>
-            <input class="field" type="text" id="walkCustom" name="walkCustom" placeholder="Куда пойти после — свой вариант" maxlength="70" style="margin-top:12px">
-          </div>
-        </div>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">04 / Напитки</span>
-            <h3 class="q-title">Что будем пить?</h3>
-            <p class="q-hint">Сок, газировка — или сразу оба. А если хочется чего-то другого — предложи свой вариант.</p>
-          </div>
-          <div class="q-body">
-            <div class="chips two" id="drinkGroup">
-              <label class="chip">
-                <input type="checkbox" name="drinks" value="Сок" data-group="soda">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h10l-1.2 14.4a1.6 1.6 0 0 1-1.6 1.4H9.8a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M7.6 10h8.8"/><path d="M14.4 4.6 17.2 2"/></svg></span>
-                <span class="txt"><strong>Сок</strong><span>Апельсиновый, яблочный или вишнёвый</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="drinks" value="Газировка" data-group="soda">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.2h6l-.7 3.1 2 2.6v11.6H7.7V8.9l2-2.6z"/><path d="M7.7 12.6h8.6"/></svg></span>
-                <span class="txt"><strong>Газировка</strong><span>Кола, лимонад, холодная содовая</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="drinks" value="Сок и газировка" data-group="soda">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h7l-.8 11.2a1.5 1.5 0 0 1-1.5 1.3H5.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M13.5 9.5h7l-.8 7.7a1.5 1.5 0 0 1-1.5 1.3h-2.4a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M4.2 11h5.6M14.2 13.4h5.6"/></svg></span>
-                <span class="txt"><strong>И то, и то</strong><span>Сок и газировка — пусть у всех будет выбор</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-              <label class="chip">
-                <input type="checkbox" name="drinks" value="__custom__">
-                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-                <span class="txt"><strong>Свой вариант</strong><span>Напиши, что ещё стоит купить</span></span>
-                <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg></span>
-              </label>
-            </div>
-            <input class="field" type="text" id="drinksCustom" name="drinksCustom" placeholder="Свой вариант напитка (если выбрал «Свой вариант»)" maxlength="70" style="margin-top:12px">
-          </div>
-        </div>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">05 / Еда</span>
-            <h3 class="q-title">Есть ли у тебя аллергия на продукты или особые пожелания к еде?</h3>
-            <p class="q-hint">Если ничего нет — просто оставь поле пустым.</p>
-          </div>
-          <div class="q-body">
-            <textarea class="field" id="allergy" name="allergy" placeholder="Например: аллергия на орехи, не ем грибы, хочу больше фруктов" maxlength="300"></textarea>
-          </div>
-        </div>
-
-        <div class="q reveal">
-          <div class="q-head">
-            <span class="q-num">06 / От тебя</span>
-            <h3 class="q-title">Если я что-то не спросил, о чём ты хотел(а) сказать, напиши здесь</h3>
-            <p class="q-hint">По желанию. Идея для вечера, пожелание или всё, что не вместилось в анкету.</p>
-          </div>
-          <div class="q-body">
-            <textarea class="field" id="note" name="note" placeholder="Например: идея для вечера, пожелание — всё, что не вместилось в анкету" maxlength="400"></textarea>
-          </div>
-        </div>
-
-        <div class="submit-row reveal">
-          <button class="btn btn-solid" type="submit" id="submitBtn">
-            <span id="submitLabel">Отправить ответ</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-          </button>
-          <p class="submit-note">Ответ попадёт только к организатору. Изменить его можно, просто отправив анкету ещё раз.</p>
-        </div>
-      </form>
-
-      <div class="thanks" id="thanks" role="status" aria-live="polite">
-        <div class="thanks-inner">
-          <p class="kicker">Ответ записан <span class="dot">·</span> до встречи</p>
-          <h2>Спасибо, <em id="thanksName">друг</em>!<br>Твой ответ записан.</h2>
-          <p>До встречи на празднике — 5 января в 17:00, «Гринн». Если что-то изменится, просто заполни анкету заново.</p>
-          <p class="save-note" id="saveNote"></p>
-          <div class="summary" id="thanksSummary"></div>
-          <div style="margin-top:28px">
-            <button class="btn btn-ghost" type="button" id="againBtn">Заполнить ещё раз</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= ФУТЕР ================= -->
-  <footer>
-    <div class="foot-grid">
-      <div class="foot-note">Зимний день рождения · 2027</div>
-      <div class="foot-btns">
-        <button class="lock-btn" type="button" id="variantBtn" title="Переключить вариант дизайна">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor" stroke="none"/></svg>
-          Вариант <span id="variantLabel">A</span>
-        </button>
-        <button class="lock-btn" type="button" id="lockBtn" aria-label="Ответы гостей (админ-панель)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10.6" width="14" height="9.6" rx="2.4"/><path d="M8.4 10.6V7.8a3.6 3.6 0 0 1 7.2 0v2.8"/><circle cx="12" cy="15.4" r="1.1" fill="currentColor" stroke="none"/></svg>
-          Ответы гостей
-        </button>
-      </div>
-    </div>
+  <footer class="foot">
+    <button class="lock" id="to-admin" type="button" aria-label="Ответы гостей, вход по паролю" title="Ответы гостей">
+      <svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>
+    </button>
   </footer>
 </main>
 
-<!-- ================= АДМИН-ПАНЕЛЬ ================= -->
-<div class="admin" id="admin" role="dialog" aria-modal="true" aria-label="Ответы гостей">
-  <div class="admin-inner">
-    <div id="pinScreen">
-      <div class="pin-card">
-        <p class="kicker">Закрытый раздел</p>
-        <h3>Ответы гостей</h3>
-        <p>Введите PIN-код, чтобы увидеть анкеты. Он задаётся в коде в переменной <code>ADMIN_PASSWORD</code>.</p>
-        <div class="pin-row">
-          <input class="field" type="password" id="pinInput" placeholder="PIN-код" maxlength="30" autocomplete="off" style="flex:1 1 160px">
-          <button class="btn btn-solid" type="button" id="pinBtn">Войти</button>
-        </div>
-        <p class="err" id="err-pin">Неверный PIN. Попробуй ещё раз.</p>
-        <button class="btn btn-ghost" type="button" id="pinBack" style="margin-top:16px">← Вернуться к приглашению</button>
-      </div>
-    </div>
+<!-- ============================================================
+     ВКЛАДКА 2. ОТВЕТЫ ГОСТЕЙ
+     ============================================================ -->
+<main class="page admin" id="view-admin" hidden>
+  <button class="back" id="to-invite" type="button">
+    <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>К приглашению
+  </button>
 
-    <div id="adminContent" style="display:none">
-      <div class="admin-top">
-        <div>
-          <p class="kicker">Админ-панель</p>
-          <h2 class="admin-title">Ответы гостей</h2>
-          <p class="storage-line" id="storageMode"></p>
-        </div>
-        <button class="btn btn-ghost" type="button" id="closeAdmin">← К приглашению</button>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><div class="n" id="stTotal">0</div><div class="t">Всего ответов</div></div>
-        <div class="stat"><div class="n" id="stSushi">0</div><div class="t">За суши</div></div>
-        <div class="stat"><div class="n" id="stPizza">0</div><div class="t">За пиццу</div></div>
-        <div class="stat"><div class="n" id="stMac">0</div><div class="t">За Мак</div></div>
-        <div class="stat"><div class="n" id="stWalk">—</div><div class="t">Лидирующая прогулка</div></div>
-      </div>
-
-      <div class="admin-actions">
-        <button class="btn btn-solid" type="button" id="copyAll">Скопировать все ответы текстом</button>
-        <button class="btn btn-ghost" type="button" id="refreshBtn">Обновить список</button>
-      </div>
-
-      <div class="guest-list" id="guestList"></div>
-    </div>
+  <div class="gate" id="gate">
+    <form class="gate__card glass frosted" id="pin-form" novalidate>
+      <svg class="gate__lock" aria-hidden="true"><use href="#i-lock"/></svg>
+      <h1 class="h2">Ответы гостей</h1>
+      <label for="pin">Введи пароль, чтобы открыть анкеты друзей</label>
+      <input class="field" id="pin" type="password" autocomplete="off" aria-describedby="pin-err">
+      <p class="err" id="pin-err" role="alert" hidden></p>
+      <button class="btn" type="submit">Открыть</button>
+    </form>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <div class="board" id="board" hidden>
+    <div class="board__head">
+      <h1 class="h2">Ответы гостей</h1>
+      <div class="board__acts">
+        <button class="mini" id="copy" type="button">Скопировать все ответы текстом</button>
+        <button class="mini" id="refresh" type="button">Обновить</button>
+        <button class="mini" id="leave" type="button">Выйти</button>
+      </div>
+    </div>
+    <p class="demo" data-demo hidden>Демо-режим: здесь видны только ответы из этого браузера. Чтобы получать анкеты друзей, вставь ключи Firebase в начало файла index.html.</p>
+    <p class="status" id="status" role="status"></p>
+    <textarea class="field manual" id="manual" readonly hidden aria-label="Все ответы текстом"></textarea>
+
+    <section class="sum glass" aria-label="Сводка">
+      <div class="sum__cell sum__total">
+        <p class="sum__big" id="s-total">0</p>
+        <p class="sum__note" id="s-total-note">ответов</p>
+      </div>
+      <div class="sum__cell">
+        <div class="versus">
+          <p><b id="s-sushi">0</b>за суши</p>
+          <p><b id="s-pizza">0</b>за пиццу</p>
+          <p><b id="s-mac">0</b>за Мак</p>
+        </div>
+        <div class="duel" aria-hidden="true"><i id="d-sushi"></i><i id="d-pizza"></i><i id="d-mac"></i><i id="d-all"></i></div>
+        <p class="sum__note" id="s-all"></p>
+      </div>
+      <div class="sum__cell">
+        <p class="sum__note">Куда после: лидер</p>
+        <p class="sum__lead" id="s-walk"></p>
+        <ul class="bars" id="s-bars"></ul>
+      </div>
+    </section>
+
+    <p class="empty glass" id="empty" hidden>Пока нет ни одного ответа. Отправь друзьям ссылку на сайт, и анкеты появятся здесь.</p>
+    <ul class="guests" id="guests"></ul>
+  </div>
+</main>
 
 <script>
-/* ============================================================
-   1. НАСТРОЙКИ
-   ============================================================ */
-const ADMIN_PASSWORD = "1234";   // ← поменяй на свой PIN-код
+(() => {
+'use strict';
 
-/* ------------------------------------------------------------
-   ВАРИАНТ ОБЛАКА №1 — Firebase Firestore (Google)
-   ⚠ Домены Google из России часто замедляются/блокируются.
-     Если ответы не доходят до облака — используй Вариант №2 (Supabase).
-   Инструкция: console.firebase.google.com → Создать проект →
-   Build → Firestore Database → Создать (тестовый режим) →
-   Настройки проекта → Ваши приложения → </> (Web) → скопировать ключи.
-   Правила Firestore (Rules → опубликовать):
-     rules_version = '2';
-     service cloud.firestore {
-       match /databases/{database}/documents {
-         match /guests/{doc} { allow read, write: if true; }
-       }
-     }
-   ------------------------------------------------------------ */
-const firebaseConfig = {
-  apiKey:            "",   // "AIzaSy..."
-  authDomain:        "",   // "project.firebaseapp.com"
-  projectId:         "",   // "project-id"
-  storageBucket:     "",   // "project.appspot.com"
-  messagingSenderId: "",   // "1234567890"
-  appId:             ""    // "1:1234567890:web:abc..."
+/* ============================================================
+   ПОМОЩНИКИ
+   ============================================================ */
+const root = document.documentElement;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+if (typeof PARTY === 'undefined' || typeof ADMIN_PASSWORD === 'undefined' || typeof firebaseConfig === 'undefined') {
+  root.classList.remove('js');
+  const p = document.createElement('p');
+  p.className = 'broken';
+  p.textContent = 'В блоке настроек в начале файла опечатка. Проверь, что все значения стоят в кавычках, а строки разделены запятыми.';
+  document.body.prepend(p);
+  return;
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const OWN = '__own__';
+const FOOD = { sushi: 'Суши и роллы', pizza: 'Горячая пицца', mac: 'Мак', all: 'За любой кипиш, возьмем всё' };
+
+
+const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
+const plural = (n, one, few, many) => {
+  const a = n % 100, b = n % 10;
+  return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
 };
-
-/* ------------------------------------------------------------
-   ВАРИАНТ ОБЛАКА №2 — Supabase (запасной, работает из России)
-   1) supabase.com → New project → подожди 1 минуту
-   2) SQL Editor → выполни:
-        create table guests (
-          id text primary key, name text, food text, walk text,
-          drinks jsonb, allergy text, note text, ts bigint
-        );
-      (RLS для таблицы не включай — доступ по ключу ниже)
-   3) Project Settings → API → скопируй Project URL и anon public key
-   ------------------------------------------------------------ */
-const SUPABASE_URL = "";        // "https://xxxx.supabase.co"
-const SUPABASE_ANON_KEY = "";   // "eyJhbGciOi..."
-
-/* ---------- служебные константы ---------- */
-const COLLECTION = "guests";
-const LS_KEY = "winterBirthdayGuests_v1";
-const NET_TIMEOUT = 8000; // мс ожидания сети, после чего — локальное сохранение
-
-const FIREBASE_ENABLED = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-const SUPABASE_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-const BACKEND = FIREBASE_ENABLED ? "firebase" : SUPABASE_ENABLED ? "supabase" : "local";
-const BACKEND_NAME = { firebase:"Firebase Firestore", supabase:"Supabase", local:"локальное хранилище этого браузера" };
-
-/* ============================================================
-   2. УТИЛИТЫ
-   ============================================================ */
-const $  = (s, c=document)=>c.querySelector(s);
-const $$ = (s, c=document)=>Array.from(c.querySelectorAll(s));
-const esc = (v)=>String(v ?? "").replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-
-let toastTimer;
-function toast(msg){
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
-}
-function fmtDate(ts){
-  if(!ts) return "—";
-  const d = (typeof ts === "number") ? new Date(ts) : (ts && ts.toDate) ? ts.toDate() : new Date(ts);
-  if(isNaN(d)) return "—";
-  return d.toLocaleString("ru-RU", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
-}
-function loadScript(src){
-  return new Promise((resolve, reject)=>{
-    const s = document.createElement("script");
-    s.src = src; s.async = true;
-    s.onload = resolve; s.onerror = ()=>reject(new Error("Не загрузился " + src));
-    document.head.appendChild(s);
-  });
-}
-function withTimeout(p, ms){
-  return Promise.race([p, new Promise((_, rej)=>setTimeout(()=>rej(new Error("timeout")), ms))]);
-}
-
-/* ============================================================
-   3. ХРАНИЛИЩЕ: Firebase / Supabase / localStorage
-   ============================================================ */
-function localList(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ return []; } }
-function localSave(list){ try{ localStorage.setItem(LS_KEY, JSON.stringify(list)); }catch(e){} }
-
-let db = null, firebasePromise = null;
-function ensureFirebase(){
-  if(db) return Promise.resolve(db);
-  if(firebasePromise) return firebasePromise;
-  firebasePromise = (async ()=>{
-    await withTimeout(loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"), NET_TIMEOUT);
-    await withTimeout(loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"), NET_TIMEOUT);
-    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db = firebase.firestore();
-    return db;
-  })().catch(err=>{ firebasePromise = null; db = null; throw err; });
-  return firebasePromise;
-}
-
-async function sbFetch(path, opts={}){
-  const res = await withTimeout(fetch(SUPABASE_URL.replace(/\/+$/,"") + "/rest/v1/" + path, {
-    method: opts.method || "GET",
-    body: opts.body,
-    headers: {
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-      "Content-Type": "application/json",
-      ...(opts.headers || {})
-    }
-  }), NET_TIMEOUT);
-  if(!res.ok) throw new Error("Supabase HTTP " + res.status);
-  const ct = res.headers.get("content-type") || "";
-  return ct.includes("json") ? res.json() : null;
-}
-
-const store = {
-  async add(entry){
-    if(BACKEND === "firebase"){
-      await ensureFirebase();
-      const ref = await withTimeout(db.collection(COLLECTION).add({
-        ...entry, createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }), NET_TIMEOUT);
-      return { ...entry, id: ref.id };
-    }
-    if(BACKEND === "supabase"){
-      const rows = await sbFetch(COLLECTION, { method:"POST", body: JSON.stringify(entry), headers:{ "Prefer":"return=representation" } });
-      return (rows && rows[0]) || entry;
-    }
-    return entry;
-  },
-  async load(){
-    if(BACKEND === "firebase"){
-      await ensureFirebase();
-      const snap = await withTimeout(db.collection(COLLECTION).orderBy("ts","desc").limit(200).get(), NET_TIMEOUT);
-      return snap.docs.map(d=>({ id:d.id, ...d.data() }));
-    }
-    if(BACKEND === "supabase"){
-      return await sbFetch(COLLECTION + "?select=*&order=ts.desc&limit=200");
-    }
-    return [];
-  },
-  async remove(id){
-    if(BACKEND === "firebase"){
-      await ensureFirebase();
-      await withTimeout(db.collection(COLLECTION).doc(id).delete(), NET_TIMEOUT);
-      return true;
-    }
-    if(BACKEND === "supabase"){
-      await sbFetch(COLLECTION + "?id=eq." + encodeURIComponent(id), { method:"DELETE" });
-      return true;
-    }
-    return false;
-  }
+const make = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
 };
+const patient = (job, ms) => Promise.race([
+  job,
+  new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))
+]);
+
+// Хранилище браузера может быть закрыто (приватный режим, встроенные браузеры): тогда держим всё в памяти
+const vault = kind => {
+  const mem = {};
+  let s = null;
+  try { s = window[kind]; s.setItem('_t', '1'); s.removeItem('_t'); } catch (e) { s = null; }
+  return {
+    get(k) { try { return s ? s.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return null; } },
+    set(k, v) { try { if (s) s.setItem(k, v); else mem[k] = v; } catch (e) {} },
+    del(k) { try { if (s) s.removeItem(k); else delete mem[k]; } catch (e) {} }
+  };
+};
+const local = vault('localStorage');
+const session = vault('sessionStorage');
 
 /* ============================================================
-   4. КАРТОЧКИ ВЫБОРА
+   БАЗА ДАННЫХ: Firestore или демо-режим в браузере
    ============================================================ */
-function syncChips(){
-  $$(".chip").forEach(chip=>{
-    const input = $("input", chip);
-    if(!input) return;
-    chip.classList.toggle("is-on", input.checked);
-    /* поле «Свой вариант» включается и подсвечивается, только когда выбрана эта карточка */
-    const custom = input.value === "__custom__" ? $("#" + input.name + "Custom") : null;
-    if(custom){
-      custom.disabled = !input.checked;
-      custom.classList.toggle("is-live", input.checked);
+const SDK = 'https://www.gstatic.com/firebasejs/12.11.0/';
+const TABLE = 'guests';
+const filled = v => typeof v === 'string' && v.trim() !== '' && !/ВСТАВЬ/i.test(v);
+const cloud = filled(firebaseConfig.apiKey) && filled(firebaseConfig.projectId);
+
+function firestoreDb() {
+  let link = null;
+  const connect = () => {
+    if (!link) {
+      link = Promise.all([
+        import(SDK + 'firebase-app.js'),
+        import(SDK + 'firebase-firestore-lite.js')   // облегчённая версия: быстрее грузится на телефонах
+      ]).then(([app, fs]) => {
+        const base = fs.getFirestore(app.initializeApp(firebaseConfig));
+        return { fs, base, answers: fs.collection(base, TABLE) };
+      });
+      link.catch(() => { link = null; });
     }
-  });
+    return link;
+  };
+  return {
+    warm() { connect().catch(() => {}); },
+    async add(data) {
+      const { fs, answers } = await connect();
+      await fs.addDoc(answers, Object.assign({}, data, { createdAt: fs.serverTimestamp() }));
+    },
+    async list() {
+      const { fs, answers } = await connect();
+      const snap = await fs.getDocs(fs.query(answers, fs.orderBy('createdAt', 'desc')));
+      return snap.docs.map(d => {
+        const v = d.data();
+        return Object.assign({}, v, {
+          id: d.id,
+          createdAt: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : null
+        });
+      });
+    },
+    async remove(id) {
+      const { fs, base } = await connect();
+      await fs.deleteDoc(fs.doc(base, TABLE, id));
+    }
+  };
 }
-document.addEventListener("change", (e)=>{
-  const input = e.target;
-  if(!input.matches(".chip input")) return;
-  /* карточки из одной группы (data-group) взаимоисключающие: «Сок» / «Газировка» / «И то, и то» */
-  const group = input.getAttribute("data-group");
-  if(group && input.checked){
-    $$('input[data-group="' + group + '"]').forEach(other=>{ if(other !== input) other.checked = false; });
+
+function browserDb() {
+  const KEY = 'bday-demo-answers';
+  const read = () => { try { return JSON.parse(local.get(KEY)) || []; } catch (e) { return []; } };
+  const write = rows => local.set(KEY, JSON.stringify(rows));
+  return {
+    warm() {},
+    async add(data) {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      write([Object.assign({}, data, { id, createdAt: new Date().toISOString() })].concat(read()));
+    },
+    async list() { return read().map(a => Object.assign({}, a, { createdAt: new Date(a.createdAt) })); },
+    async remove(id) { write(read().filter(a => a.id !== id)); }
+  };
+}
+
+const db = cloud ? firestoreDb() : browserDb();
+if (!cloud) $$('[data-demo]').forEach(n => { n.hidden = false; });
+
+function explain(err, forHost) {
+  const code = String((err && err.code) || '');
+  const setup = /permission-denied|not-found|failed-precondition|invalid-argument|unauthenticated/.test(code);
+  if (forHost) {
+    if (code.includes('permission-denied')) return 'Firestore не пускает к ответам. Вставь правила из начала файла на вкладку Rules и нажми Publish.';
+    if (code.includes('not-found')) return 'В проекте ещё нет базы Firestore. Создай её в консоли Firebase.';
+    if (setup) return 'Firebase не принял ключи. Проверь блок firebaseConfig в начале файла.';
+    return 'Не получилось связаться с базой. Проверь интернет и нажми «Обновить». Если не помогает, попробуй другую сеть или VPN: в России Firebase открывается не у всех операторов.';
   }
-  syncChips();
-});
-
-/* Повторное нажатие на выбранную карточку снимает выбор.
-   Состояние запоминаем в момент нажатия (pointerdown) — ДО того, как браузер
-   сам проставит переключатель. Иначе обычный клик по невыбранной карточке
-   выглядел бы как «повторный» и выбор снять вместо того, чтобы поставить. */
-const pressState = new WeakMap();
-function rememberPress(e){
-  const chip = (e.target && e.target.closest) ? e.target.closest(".chip") : null;
-  if(!chip) return;
-  const input = $("input", chip);
-  if(input) pressState.set(chip, input.checked);
+  if (setup) return 'Сайт сейчас не принимает ответы.';
+  return 'Не получилось отправить. Проверь интернет и попробуй ещё раз.';
 }
-document.addEventListener("pointerdown", rememberPress, true);
-document.addEventListener("mousedown", rememberPress, true);
-
-document.addEventListener("click", (e)=>{
-  const chip = (e.target && e.target.closest) ? e.target.closest(".chip") : null;
-  if(!chip) return;
-  const input = $("input", chip);
-  if(!input || input.type !== "radio") return;          // чекбоксы (напитки) работают нативно
-  const wasChecked = pressState.get(chip);
-  pressState.delete(chip);
-  if(wasChecked !== true || e.detail === 0) return;     // обычный выбор — без вмешательства
-  e.preventDefault();
-  setTimeout(()=>{
-    input.checked = false;
-    syncChips();
-  }, 0);
-});
-syncChips();
 
 /* ============================================================
-   5. ОТПРАВКА АНКЕТЫ
+   ФОН: ночное небо, лес и падающий снег
    ============================================================ */
-const form = $("#guestForm");
-form.addEventListener("submit", async (e)=>{
-  e.preventDefault();
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  const name = $("#name").value.trim();
-  const food = ($$('input[name="food"]:checked')[0] || {}).value || "";
-  const walkInput = ($$('input[name="walk"]:checked')[0] || {}).value || "";
-  const walkCustom = $("#walkCustom").value.trim();
-  const drinks = $$('input[name="drinks"]:checked').map(i=>i.value);
-  const drinksCustom = $("#drinksCustom").value.trim();
-  const allergy = $("#allergy").value.trim();
-  const note = $("#note").value.trim();
-
-  const errName = $("#err-name"), errFood = $("#err-food");
-  errName.classList.remove("show"); errFood.classList.remove("show");
-  let ok = true;
-  if(!name){ errName.classList.add("show"); ok = false; }
-  if(!food){ errFood.classList.add("show"); ok = false; }
-  if(!ok){
-    const first = $(".err.show");
-    if(first) first.scrollIntoView({ behavior:"smooth", block:"center" });
-    return;
+// Ель из ярусов: луна светит справа, поэтому снег ярче на правых ветках
+function fir(c, x, y, h, dark, light, snow, r) {
+  const tiers = Math.max(4, Math.min(12, Math.round(h / 13)));
+  const half = h * (.19 + r() * .055);
+  const th = h * .94 / tiers * 1.8;
+  const teeth = h > 190 ? 9 : h > 64 ? 6 : 4;
+  c.fillStyle = dark;
+  c.fillRect(x - h * .013, y - h * .1, h * .026, h * .1);
+  for (let i = tiers; i >= 1; i--) {
+    const t = i / tiers;
+    const bot = y - h * .05 - h * .94 * (1 - t);
+    const top = bot - th;
+    const w = half * Math.pow(t, .86) * (.88 + r() * .24);
+    const L = x - w * (.92 + r() * .16);
+    const R = x + w * (.92 + r() * .16);
+    c.beginPath();
+    c.moveTo(x, top);
+    c.quadraticCurveTo(x + (R - x) * .26, top + th * .64, R, bot);
+    for (let k = 1; k < teeth; k++) {
+      c.lineTo(R + (L - R) * k / teeth, bot - th * (k % 2 ? .18 : .03) - r() * th * .05);
+    }
+    c.lineTo(L, bot);
+    c.quadraticCurveTo(x - (x - L) * .26, top + th * .64, x, top);
+    c.closePath();
+    if (light) {
+      const g = c.createLinearGradient(L, bot, R, top);
+      g.addColorStop(0, dark);
+      g.addColorStop(.5, dark);
+      g.addColorStop(1, light);
+      c.fillStyle = g;
+    }
+    c.fill();
+    if (snow) {
+      c.strokeStyle = snow;
+      c.lineCap = 'round';
+      c.lineWidth = Math.max(.9, h * .011);
+      c.globalAlpha = .85;
+      c.beginPath();
+      c.moveTo(x + (R - x) * .2, top + th * .52);
+      c.quadraticCurveTo(x + (R - x) * .45, top + th * .78, R - 1, bot - 1);
+      c.stroke();
+      c.globalAlpha = .3;
+      c.beginPath();
+      c.moveTo(x - (x - L) * .2, top + th * .52);
+      c.quadraticCurveTo(x - (x - L) * .45, top + th * .78, L + 1, bot - 1);
+      c.stroke();
+      c.globalAlpha = 1;
+    }
   }
+}
 
-  let walk = walkInput === "__custom__"
-    ? (walkCustom ? "Свой вариант: " + walkCustom : "Свой вариант")
-    : (walkInput || "Не указано");
-  const drinksFinal = drinks
-    .map(d => d === "__custom__" ? (drinksCustom ? "Свой вариант: " + drinksCustom : "Свой вариант") : d);
-  if(!drinksFinal.length) drinksFinal.push("Не указано");
+// Рисуется один раз. Картина выше экрана: при прокрутке она плавно уходит вверх, к снежному полю
+function paintScene(W, H) {
+  const cv = $('#scene'), c = cv.getContext('2d');
+  const S = Math.round(H * 1.24), d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * d);
+  cv.height = Math.round(S * d);
+  cv.style.height = S + 'px';
+  c.setTransform(d, 0, 0, d, 0, 0);
 
-  let entry = {
-    id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2,8),
-    name, food, walk, drinks: drinksFinal,
-    allergy: allergy || "—",
-    note: note || "",
-    ts: Date.now()
+  const wide = W > 820;
+  const u = Math.max(.8, Math.min(1.5, H / 800));
+  const Y = wide ? [.66, .75, .86, .935] : [.63, .705, .8, .905];
+  let g;
+
+  // небо
+  g = c.createLinearGradient(0, 0, 0, H * .78);
+  g.addColorStop(0, '#040817');
+  g.addColorStop(.42, '#081737');
+  g.addColorStop(.75, '#143260');
+  g.addColorStop(1, '#2c5287');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, S);
+
+  // звёзды
+  const rs = rng(7);
+  c.fillStyle = '#dbe9ff';
+  for (let i = 0, n = Math.round(W * H / 9000); i < n; i++) {
+    c.globalAlpha = .12 + rs() * .5;
+    c.beginPath();
+    c.arc(rs() * W, Math.pow(rs(), 1.5) * H * .55, .35 + rs() * .75, 0, 7);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+
+  // луна
+  const mr = Math.max(23, Math.min(46, Math.min(W, H) * .058));
+  const mx = W * (wide ? .86 : .8), my = H * (wide ? .15 : .085);
+  g = c.createRadialGradient(mx, my, mr * .6, mx, my, mr * 12);
+  g.addColorStop(0, 'rgba(196,222,255,.5)');
+  g.addColorStop(.1, 'rgba(160,200,255,.24)');
+  g.addColorStop(.35, 'rgba(130,178,245,.08)');
+  g.addColorStop(1, 'rgba(120,170,240,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  c.save();
+  c.beginPath();
+  c.arc(mx, my, mr, 0, 7);
+  c.clip();
+  g = c.createRadialGradient(mx - mr * .35, my - mr * .35, mr * .1, mx, my, mr * 1.05);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(.7, '#e3eefc');
+  g.addColorStop(1, '#bdd4f0');
+  c.fillStyle = g;
+  c.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+  c.fillStyle = 'rgba(128,162,208,.2)';
+  [[-.3, -.25, .3], [.22, -.4, .18], [.3, .15, .34], [-.2, .4, .22], [-.55, .15, .14]].forEach(([a, b, k]) => {
+    c.beginPath();
+    c.arc(mx + a * mr, my + b * mr, k * mr, 0, 7);
+    c.fill();
+  });
+  c.restore();
+
+  const ridge = (base, amp, seed) => {
+    const r = rng(seed), a = r() * 6.3, b = r() * 6.3, e = r() * 6.3, k = 6.283 / Math.max(W, 720);
+    return x => base + amp * (Math.sin(x * k * .9 + a) * .62 + Math.sin(x * k * 2.3 + b) * .27 + Math.sin(x * k * 5.1 + e) * .11);
+  };
+  const land = (line, y0, y1, stops) => {
+    const f = c.createLinearGradient(0, y0, 0, y1);
+    stops.forEach(([p, col]) => f.addColorStop(p, col));
+    c.beginPath();
+    c.moveTo(-2, S + 2);
+    for (let x = -2; x <= W + 10; x += 8) c.lineTo(x, line(x));
+    c.lineTo(W + 10, S + 2);
+    c.closePath();
+    c.fillStyle = f;
+    c.fill();
+  };
+  const forest = (line, step, min, max, color, seed) => {
+    const r = rng(seed), a = r() * 6, b = r() * 6;
+    for (let x = -10; x < W + 10; x += step * (.6 + r() * .9)) {
+      const n = .5 + .5 * Math.sin(x * .011 + a) * Math.sin(x * .027 + b);
+      const h = min + (max - min) * (n * .65 + r() * .35);
+      fir(c, x, line(x) + h * .08 + 1, h, color, null, null, r);
+    }
+  };
+  const haze = (y, h, a) => {
+    const m = c.createLinearGradient(0, y - h, 0, y + h);
+    m.addColorStop(0, 'rgba(140,182,236,0)');
+    m.addColorStop(.5, 'rgba(140,182,236,' + a + ')');
+    m.addColorStop(1, 'rgba(140,182,236,0)');
+    c.fillStyle = m;
+    c.fillRect(0, y - h, W, h * 2);
   };
 
-  const btn = $("#submitBtn");
-  btn.disabled = true;
-  $("#submitLabel").textContent = "Отправляем…";
+  // дальние холмы
+  let line = ridge(H * Y[0], H * .026, 11);
+  forest(line, 6 * u, 7 * u, 17 * u, '#1d3f73', 21);
+  land(line, H * (Y[0] - .03), H * (Y[0] + .13), [[0, '#274b7f'], [1, '#17345f']]);
+  haze(H * (Y[0] + .05), H * .06, .13);
 
-  let inCloud = false;
-  try{
-    entry = await store.add(entry);
-    inCloud = BACKEND !== "local";
-  }catch(err){
-    console.warn("Облако недоступно, ответ сохранён локально:", err);
+  // лес посередине
+  line = ridge(H * Y[1], H * .022, 12);
+  forest(line, 10 * u, 22 * u, 50 * u, '#112a54', 22);
+  land(line, H * (Y[1] - .02), H * (Y[1] + .14), [[0, '#21437a'], [1, '#10284e']]);
+  haze(H * (Y[1] + .06), H * .05, .1);
+
+  // ближний склон с елями в снегу
+  line = ridge(H * Y[2], H * .018, 13);
+  land(line, H * (Y[2] - .02), H * (Y[2] + .12), [[0, '#4a73a8'], [1, '#1c3c6c']]);
+  const rt = rng(23), trees = [];
+  for (let i = 0, n = Math.round(W / (26 * u)); i < n; i++) {
+    const t = rt();
+    const k = wide
+      ? (t < .07 ? .9 : t > .82 ? .75 + rt() * .25 : t > .62 ? .3 : .05)
+      : Math.pow(Math.abs(t - .5) * 2, 1.4);
+    if (rt() > .3 + k * .8) continue;
+    const x = t * W;
+    trees.push([x, line(x) + (3 + rt() * 10) * u, (34 + k * 110 + rt() * 26) * u]);
   }
-  const list = localList();
-  list.unshift(entry);
-  localSave(list.slice(0, 300));
-
-  btn.disabled = false;
-  $("#submitLabel").textContent = "Отправить ответ";
-  showThanks(entry, inCloud);
-});
-
-function showThanks(entry, inCloud){
-  $("#thanksName").textContent = entry.name.split(" ")[0] || "друг";
-  $("#saveNote").textContent = BACKEND === "local"
-    ? "Режим теста: ответ сохранён в этом браузере (облако ещё не настроено)."
-    : inCloud
-      ? "Ответ сохранён в облаке — организатор увидит его с любого устройства."
-      : "Сеть или облако недоступны — ответ пока сохранён только на этом устройстве. Проверь интернет и отправь ещё раз.";
-  const rows = [["Еда", entry.food], ["Куда после", entry.walk], ["Напитки", entry.drinks.join(", ")]];
-  if(entry.note) rows.push(["Дополнительно", entry.note]);
-  $("#thanksSummary").innerHTML = rows.map(([k,v])=>`<div><span class="k">${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
-
-  form.style.display = "none";
-  const thanks = $("#thanks");
-  thanks.classList.remove("show");
-  void thanks.offsetWidth;
-  thanks.classList.add("show");
-  thanks.scrollIntoView({ behavior:"smooth", block:"start" });
-  toast(inCloud || BACKEND === "local" ? "Ответ сохранён" : "Сохранено на устройстве");
-}
-
-$("#againBtn").addEventListener("click", ()=>{
-  form.reset();
-  syncChips();
-  $("#thanks").classList.remove("show");
-  form.style.display = "";
-  form.scrollIntoView({ behavior:"smooth", block:"start" });
-});
-
-/* ============================================================
-   6. АДМИН-ПАНЕЛЬ
-   ============================================================ */
-const adminEl = $("#admin");
-let guests = [], cloudOk = true;
-
-function openAdmin(){
-  adminEl.classList.add("open");
-  document.body.style.overflow = "hidden";
-  adminEl.scrollTop = 0;
-  if(sessionStorage.getItem("adminUnlocked") === "1"){
-    showAdminContent();
-  }else{
-    $("#pinScreen").style.display = "";
-    $("#adminContent").style.display = "none";
-    setTimeout(()=>$("#pinInput").focus(), 120);
-  }
-}
-function closeAdmin(){
-  adminEl.classList.remove("open");
-  document.body.style.overflow = "";
-}
-$("#lockBtn").addEventListener("click", openAdmin);
-$("#closeAdmin").addEventListener("click", closeAdmin);
-$("#pinBack").addEventListener("click", closeAdmin);
-document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && adminEl.classList.contains("open")) closeAdmin(); });
-
-function tryUnlock(){
-  if($("#pinInput").value.trim() === ADMIN_PASSWORD){
-    sessionStorage.setItem("adminUnlocked", "1");
-    $("#err-pin").classList.remove("show");
-    $("#pinInput").value = "";
-    showAdminContent();
-  }else{
-    const err = $("#err-pin");
-    err.classList.remove("show"); void err.offsetWidth; err.classList.add("show");
-  }
-}
-$("#pinBtn").addEventListener("click", tryUnlock);
-$("#pinInput").addEventListener("keydown", (e)=>{ if(e.key === "Enter") tryUnlock(); });
-
-async function showAdminContent(){
-  $("#pinScreen").style.display = "none";
-  $("#adminContent").style.display = "";
-  await loadGuests();
-}
-
-async function loadGuests(){
-  const mode = $("#storageMode");
-  let remote = [];
-  cloudOk = true;
-  if(BACKEND !== "local"){
-    mode.textContent = "Подключаюсь к " + BACKEND_NAME[BACKEND] + "…";
-    mode.classList.remove("warn");
-    try{ remote = await store.load(); }
-    catch(e){ console.warn("Облако недоступно:", e); cloudOk = false; }
-  }
-  const local = localList();
-  const ids = new Set(remote.map(r=>r.id));
-  guests = remote.concat(local.filter(l=>!ids.has(l.id)));
-  guests.sort((a,b)=>(b.ts||0)-(a.ts||0));
-
-  mode.textContent = BACKEND === "local"
-    ? "Хранилище: " + BACKEND_NAME.local + " (облако не настроено)"
-    : cloudOk
-      ? "Хранилище: " + BACKEND_NAME[BACKEND] + " · онлайн"
-      : "Хранилище: " + BACKEND_NAME[BACKEND] + " недоступно — показаны ответы с этого устройства";
-  mode.classList.toggle("warn", !cloudOk);
-  renderGuests();
-}
-
-function renderGuests(){
-  const total = guests.length;
-  $("#stTotal").textContent = total;
-  $("#stSushi").textContent = guests.filter(g=>/суши|ролл/i.test(g.food||"")).length;
-  $("#stPizza").textContent = guests.filter(g=>/пицц/i.test(g.food||"")).length;
-  $("#stMac").textContent = guests.filter(g=>/^\s*мак/i.test(g.food||"")).length;
-
-  const walkCount = {};
-  guests.forEach(g=>{ const w = (g.walk||"Не указано").trim(); walkCount[w] = (walkCount[w]||0)+1; });
-  let lead = "—", max = 0;
-  Object.entries(walkCount).forEach(([w,c])=>{ if(c>max){ max=c; lead=w; } });
-  $("#stWalk").textContent = total ? lead : "—";
-
-  const list = $("#guestList");
-  if(!total){
-    list.innerHTML = `<div class="empty">Пока никто не ответил. Как только друзья заполнят анкету — ответы появятся здесь.</div>`;
-    return;
-  }
-  const row = (k,v)=>`<div class="row"><div class="k">${k}</div><div class="v">${esc(v || "—")}</div></div>`;
-  list.innerHTML = guests.map(g=>`
-    <article class="guest" data-id="${esc(g.id)}">
-      <div class="guest-head">
-        <div class="guest-name">${esc(g.name || "Без имени")}</div>
-        <div class="guest-time">${esc(fmtDate(g.ts))}</div>
-      </div>
-      <div class="guest-grid">
-        ${row("Еда", g.food)}
-        ${row("Куда после", g.walk)}
-        ${row("Напитки", (g.drinks && g.drinks.length) ? g.drinks.join(", ") : "")}
-        ${row("Аллергия / еда", g.allergy)}
-        ${g.note ? row("Дополнительно", g.note) : ""}
-      </div>
-      <button class="del-btn" type="button" data-del="${esc(g.id)}">Удалить</button>
-    </article>
-  `).join("");
-}
-
-$("#guestList").addEventListener("click", async (e)=>{
-  const btn = e.target.closest("[data-del]");
-  if(!btn) return;
-  if(btn.dataset.confirm !== "1"){
-    btn.dataset.confirm = "1";
-    btn.classList.add("confirm");
-    btn.textContent = "Нажми ещё раз, чтобы удалить";
-    setTimeout(()=>{ btn.dataset.confirm = ""; btn.classList.remove("confirm"); btn.textContent = "Удалить"; }, 3000);
-    return;
-  }
-  const id = btn.getAttribute("data-del");
-  localSave(localList().filter(g=>g.id !== id));
-  let removedFromCloud = false;
-  try{ removedFromCloud = await store.remove(id); }
-  catch(err){ console.warn("Не удалось удалить из облака:", err); }
-  if(removedFromCloud || BACKEND === "local"){
-    guests = guests.filter(g=>g.id !== id);
-  }else{
-    await loadGuests();
-  }
-  renderGuests();
-  toast(removedFromCloud || BACKEND === "local" ? "Ответ удалён" : "Удалено только на этом устройстве");
-});
-
-$("#refreshBtn").addEventListener("click", async ()=>{ await loadGuests(); toast("Список обновлён"); });
-
-$("#copyAll").addEventListener("click", async ()=>{
-  if(!guests.length){ toast("Пока нет ответов"); return; }
-  const text = guests.map((g,i)=>[
-    (i+1) + ". " + (g.name || "Без имени") + " — " + fmtDate(g.ts),
-    "   Еда: " + (g.food || "—"),
-    "   Куда после: " + (g.walk || "—"),
-    "   Напитки: " + ((g.drinks && g.drinks.length) ? g.drinks.join(", ") : "—"),
-    "   Аллергия/пожелания: " + (g.allergy || "—"),
-    "   Дополнительно: " + (g.note || "—")
-    ].join("\n")).join("\n\n");
-  try{
-    await navigator.clipboard.writeText(text);
-    toast("Скопировано в буфер обмена");
-  }catch(err){
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); toast("Скопировано в буфер обмена"); }
-    catch(e2){ toast("Не удалось скопировать"); }
-    document.body.removeChild(ta);
-  }
-});
-
-/* ============================================================
-   7. ПЕРЕКЛЮЧАТЕЛЬ ВАРИАНТОВ A / B
-   ============================================================ */
-(function(){
-  const btn = $("#variantBtn"), label = $("#variantLabel");
-  const current = ()=> document.documentElement.getAttribute("data-variant") === "B" ? "B" : "A";
-  label.textContent = current();
-  btn.addEventListener("click", ()=>{
-    const next = current() === "B" ? "A" : "B";
-    document.documentElement.setAttribute("data-variant", next);
-    try{ localStorage.setItem("inviteVariant", next); }catch(e){}
-    label.textContent = next;
-    window.__snowColor = next === "B" ? "rgba(60,100,150," : "rgba(226,240,255,";
-    toast(next === "B" ? "Вариант B — дневная метель" : "Вариант A — зимняя ночь");
+  trees.sort((a, b) => a[1] - b[1]).forEach(([x, y, h]) => {
+    c.fillStyle = 'rgba(9,26,58,.36)';
+    c.beginPath();
+    c.ellipse(x - h * .13, y + 1, h * .25, h * .032, 0, 0, 7);
+    c.fill();
+    fir(c, x, y, h, '#0a1c3e', '#4774ae', '#dcebfc', rt);
   });
-})();
-window.__snowColor = document.documentElement.getAttribute("data-variant") === "B" ? "rgba(60,100,150," : "rgba(226,240,255,";
 
-/* ============================================================
-   8. ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ
-   ============================================================ */
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!reduceMotion && "IntersectionObserver" in window){
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
-  }, { threshold:.12, rootMargin:"0px 0px -8% 0px" });
-  $$(".reveal").forEach(el=>io.observe(el));
-}else{
-  $$(".reveal").forEach(el=>el.classList.add("in"));
+  // снежное поле
+  line = ridge(H * Y[3], H * .016, 14);
+  land(line, H * (Y[3] - .016), S, [[0, '#8fb0d9'], [.1, '#5c85b9'], [.4, '#27508a'], [1, '#0a1b3b']]);
+  c.beginPath();
+  for (let x = -2; x <= W + 10; x += 8) c.lineTo(x, line(x));
+  c.strokeStyle = 'rgba(232,243,255,.55)';
+  c.lineWidth = 1.5;
+  c.stroke();
+  c.fillStyle = '#ffffff';
+  for (let i = 0, n = Math.round(W / 6); i < n; i++) {
+    const x = rs() * W;
+    c.globalAlpha = .12 + rs() * .5;
+    c.fillRect(x, line(x) + 4 + Math.pow(rs(), 2) * H * .13, 1, 1);
+  }
+  c.globalAlpha = 1;
+
+  // ели на переднем плане по краям
+  const rf = rng(31);
+  (wide
+    ? [[-.015, 1.16, .36], [.985, 1.12, .5], [.925, 1.2, .33]]
+    : [[-.03, 1.17, .33], [1.04, 1.14, .4], [.17, 1.22, .2]]
+  ).forEach(([fx, fy, fh]) => fir(c, fx * W, fy * H, fh * H, '#050f27', '#2f5890', '#d3e5fa', rf));
+
+  return S - H;
 }
 
-/* ============================================================
-   9. СНЕГ (лёгкий Canvas)
-   ============================================================ */
-(function snowfall(){
-  const canvas = $("#snow");
-  if(!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext("2d");
-  let W = 0, H = 0, flakes = [], raf = null, running = false;
+const weather = (() => {
+  const sky = $('#sky'), scene = $('#scene'), dim = $('#dim'), cv = $('#snow'), c = cv.getContext('2d');
+  let W = 0, H = 0, room = 0, maxScroll = 0, flakes = [], extra = [];
+  let t = 0, last = 0, lastY = window.scrollY, gust = 0, pan = 0, shade = 0, lite = false;
+  let shownPan = '', shownDim = '', skip = 100, marks = [], timer = 0;
 
-  function makeFlakes(){
-    const count = Math.max(28, Math.min(110, Math.round((W * H) / 15000)));
-    flakes = new Array(count).fill(0).map(()=>({
-      x: Math.random()*W, y: Math.random()*H,
-      r: Math.random()*1.9 + .7,
-      vy: Math.random()*.52 + .18,
-      vx: (Math.random()-.5)*.24,
-      a: Math.random()*.55 + .22,
-      ph: Math.random()*Math.PI*2
-    }));
-  }
-  function resize(){
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.floor(W*dpr); canvas.height = Math.floor(H*dpr);
-    canvas.style.width = W + "px"; canvas.style.height = H + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    makeFlakes();
-    if(reduceMotion) drawStatic();
-  }
-  function drawStatic(){
-    ctx.clearRect(0, 0, W, H);
-    flakes.forEach(f=>{
-      ctx.beginPath();
-      ctx.fillStyle = window.__snowColor + (f.a*.7).toFixed(2) + ")";
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
-    });
-  }
-  function tick(){
-    ctx.clearRect(0, 0, W, H);
-    const col = window.__snowColor;
-    for(let i = 0; i < flakes.length; i++){
-      const f = flakes[i];
-      f.ph += .008; f.y += f.vy; f.x += f.vx + Math.sin(f.ph)*.22;
-      if(f.y > H + 6){ f.y = -8; f.x = Math.random()*W; }
-      if(f.x > W + 8) f.x = -8; if(f.x < -8) f.x = W + 8;
-      const tw = .72 + Math.sin(f.ph*2.1)*.28;
-      ctx.beginPath();
-      ctx.fillStyle = col + (f.a*tw).toFixed(3) + ")";
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+  const sprite = (size, draw) => {
+    const s = document.createElement('canvas');
+    s.width = s.height = size;
+    draw(s.getContext('2d'));
+    return s;
+  };
+  const dot = sprite(32, g => {
+    const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, 'rgba(255,255,255,1)');
+    r.addColorStop(.42, 'rgba(246,250,255,.82)');
+    r.addColorStop(1, 'rgba(226,239,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 32, 32);
+  });
+  const crystal = sprite(64, g => {
+    g.translate(32, 32);
+    g.strokeStyle = 'rgba(248,252,255,.96)';
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      g.rotate(Math.PI / 3);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(0, -27);
+      [[-11, 6], [-18, 5]].forEach(([y, l]) => { g.moveTo(-l, y - l); g.lineTo(0, y); g.lineTo(l, y - l); });
+      g.stroke();
     }
-    raf = requestAnimationFrame(tick);
-  }
-  function start(){ if(running || reduceMotion) return; running = true; raf = requestAnimationFrame(tick); }
-  function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null; }
+  });
 
-  window.addEventListener("resize", ()=>{ clearTimeout(window.__snowTimer); window.__snowTimer = setTimeout(resize, 180); }, { passive:true });
-  document.addEventListener("visibilitychange", ()=>{ document.hidden ? stop() : start(); });
-  resize(); start();
+  const flake = () => {
+    const z = Math.pow(Math.random(), 1.6);
+    return {
+      x: Math.random() * W, y: Math.random() * H, z,
+      r: .9 + z * z * 3.6 + Math.random() * .8,
+      v: 16 + z * 46 + Math.random() * 10,
+      p: Math.random() * 6.28, s: .3 + Math.random() * .6,
+      a: Math.random() * 6.28, spin: (Math.random() - .5) * .7,
+      crystal: z > .7 && Math.random() < .55
+    };
+  };
+  const wrap = (v, n) => ((v % n) + n) % n;
+
+  function measure() { maxScroll = root.scrollHeight - window.innerHeight; }
+
+  function resize() {
+    const w = sky.clientWidth, h = sky.clientHeight;
+    measure();
+    if (!w || !h || (w === W && Math.abs(h - H) < 3)) return;
+    W = w;
+    H = h;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * d);
+    cv.height = Math.round(H * d);
+    c.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(150, Math.max(62, W * H / 6400)) * (lite ? .55 : 1));
+    flakes = Array.from({ length: n }, flake);
+    extra = Array.from({ length: n }, flake);
+    room = paintScene(W, H);
+    shownPan = '';
+  }
+
+  function step(dt) {
+    const y = window.scrollY, ds = y - lastY;
+    lastY = y;
+    gust *= Math.exp(-dt * .42);
+    const wind = Math.sin(t * .17) * 9 + Math.sin(t * .053) * 7 + gust * 130;
+    const move = f => {
+      f.y = wrap(f.y + f.v * (1 + gust * 2.4) * dt - ds * (.05 + f.z * .2) + 16, H + 32) - 16;
+      f.x = wrap(f.x + (Math.sin(t * f.s + f.p) * (5 + f.z * 9) + wind * (.25 + f.z)) * dt + 16, W + 32) - 16;
+      f.a += f.spin * dt;
+    };
+    flakes.forEach(move);
+    if (gust > .02) extra.forEach(move);
+
+    const ease = 1 - Math.exp(-dt * 4.5);
+    pan += ((maxScroll > 60 ? Math.min(1, Math.max(0, y / maxScroll)) : 0) - pan) * ease;
+    shade += (Math.min(.42, Math.max(0, y) / H * .55) - shade) * ease;
+    const p = (pan * room).toFixed(1), o = shade.toFixed(3);
+    if (p !== shownPan) { shownPan = p; scene.style.transform = 'translate3d(0,-' + p + 'px,0)'; }
+    if (o !== shownDim) { shownDim = o; dim.style.opacity = o; }
+  }
+
+  function put(f, k) {
+    if (f.crystal) {
+      const s = f.r * 4.4;
+      c.globalAlpha = (.34 + f.z * .4) * k;
+      c.save();
+      c.translate(f.x, f.y);
+      c.rotate(f.a);
+      c.drawImage(crystal, -s / 2, -s / 2, s, s);
+      c.restore();
+    } else {
+      const s = f.r * 2.7;
+      c.globalAlpha = (.4 + f.z * .55) * k;
+      c.drawImage(dot, f.x - s / 2, f.y - s / 2, s, s);
+    }
+  }
+  function draw() {
+    c.clearRect(0, 0, W, H);
+    for (const f of flakes) put(f, 1);
+    if (gust > .02) { const k = Math.min(1, gust * 1.6); for (const f of extra) put(f, k); }
+  }
+
+  // Если телефон не успевает (меньше 25 кадров в секунду), убираем размытие и часть снежинок
+  function probe(ms) {
+    if (!marks || ms > 250 || skip-- > 0) return;
+    marks.push(ms);
+    if (marks.length < 90) return;
+    marks.sort((a, b) => a - b);
+    if (marks[45] > 40) {
+      lite = true;
+      root.classList.add('lite');
+      flakes.length = Math.round(flakes.length * .55);
+      extra.length = Math.round(extra.length * .55);
+    }
+    marks = null;
+  }
+
+  function tick(now) {
+    const ms = now - last;
+    const dt = Math.min(.05, ms / 1000);
+    last = now;
+    t += dt;
+    probe(ms);
+    step(dt);
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  return {
+    gust() { if (!calm.matches) gust = 1; },
+    start() {
+      resize();
+      window.addEventListener('resize', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { resize(); if (calm.matches) draw(); }, 160);
+      });
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+      if (calm.matches) {
+        const still = () => { dim.style.opacity = Math.min(.42, window.scrollY / H * .55); };
+        window.addEventListener('scroll', still, { passive: true });
+        still();
+        draw();
+      } else {
+        requestAnimationFrame(tick);
+      }
+    }
+  };
 })();
 
-/* ============================================================
-   10. СЦЕНА: кадрирование под размер экрана
-   На широких экранах (компьютер) показываем лес ЦЕЛИКОМ (meet):
-   луна и все деревья всегда на месте и не «съезжают» при любом
-   размере окна. На портретных экранах (телефоны) — кадрируем
-   (slice), чтобы деревья оставались крупными, как в оригинале.
-   ============================================================ */
-(function fitScene(){
-  const scene = document.querySelector(".scene");
-  if(!scene) return;
-  function apply(){
-    const box = scene.parentElement;
-    const portrait = box.clientHeight > box.clientWidth;
-    scene.setAttribute("preserveAspectRatio", portrait ? "xMidYMax slice" : "xMidYMax meet");
+/* ---------- Морозные узоры по углам стекла ---------- */
+function frostPanels() {
+  const s = 220, src = document.createElement('canvas');
+  src.width = src.height = s * 2;
+  const c = src.getContext('2d'), r = rng(5);
+  c.scale(2, 2);
+  c.strokeStyle = '#eaf4ff';
+  c.lineCap = 'round';
+
+  // ветвление под 60°, как у настоящих ледяных кристаллов
+  const grow = (x, y, a, len, depth) => {
+    const step = depth ? 5 : 7, n = Math.max(2, Math.round(len / step)), bend = (r() - .5) * .04;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, nx = x + Math.cos(a) * step, ny = y + Math.sin(a) * step;
+      c.globalAlpha = [.95, .7, .5][depth] * (1 - t * .75);
+      c.lineWidth = [1.2, .75, .55][depth] * (1 - t * .5);
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(nx, ny);
+      c.stroke();
+      x = nx;
+      y = ny;
+      a += bend;
+      if (depth < 2) {
+        const l = len * [.4, .36][depth] * Math.sin(Math.PI * (t * .85 + .15)) * (.5 + r() * .6);
+        if (l > 4) {
+          grow(x, y, a + 1.047, l, depth + 1);
+          grow(x, y, a - 1.047, l, depth + 1);
+        }
+      }
+    }
+  };
+  for (let i = 0; i < 5; i++) {
+    grow(s, 0, Math.PI / 2 + .08 + (Math.PI / 2 - .16) * (i + .15 + r() * .7) / 5, s * (.3 + r() * .5), 0);
   }
-  apply();
-  let t;
-  window.addEventListener("resize", ()=>{ clearTimeout(t); t = setTimeout(apply, 120); }, { passive:true });
+  c.globalCompositeOperation = 'destination-in';
+  c.globalAlpha = 1;
+  const g = c.createRadialGradient(s, 0, 0, s, 0, s);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(.45, 'rgba(0,0,0,.55)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, s, s);
+
+  $$('.frosted').forEach(panel => ['tr', 'bl'].forEach(corner => {
+    const cv = make('canvas', 'frost frost--' + corner);
+    cv.width = cv.height = s * 2;
+    cv.setAttribute('aria-hidden', 'true');
+    const k = cv.getContext('2d');
+    if (corner === 'bl') { k.translate(s * 2, s * 2); k.rotate(Math.PI); }
+    k.drawImage(src, 0, 0);
+    panel.append(cv);
+  }));
+}
+
+/* ---------- Снежные шапки: у каждой карточки свой сугроб ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+let capSeed = 40;
+function addCap(el) {
+  const w = Math.max(110, Math.min(760, el.offsetWidth || 320)), r = rng(++capSeed * 97);
+  const base = 16, pts = [[0, base + 1]];
+  const n = Math.max(4, Math.round(w / 34)), m = Math.max(4, Math.round(w / 26));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, hill = Math.pow(Math.sin(Math.PI * (t * .92 + .04)), .45);
+    pts.push([5 + (w - 10) * t, base - 2 - hill * (4 + r() * 11)]);
+  }
+  pts.push([w, base + 1]);
+  for (let i = m; i >= 0; i--) pts.push([6 + (w - 12) * i / m, base + 1 + (i % 2 ? 1 : 5) + r() * 4]);
+
+  const f = v => v.toFixed(1);
+  const mid = (a, b) => f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2);
+  let d = 'M' + mid(pts[0], pts[1]);
+  for (let i = 1; i <= pts.length; i++) {
+    const p = pts[i % pts.length], q = pts[(i + 1) % pts.length];
+    d += 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + mid(p, q);
+  }
+
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  svg.setAttribute('class', 'cap');
+  svg.setAttribute('viewBox', '0 0 ' + w + ' 28');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', d + 'Z');
+  path.setAttribute('fill', 'url(#capFill)');
+  svg.append(path);
+  el.append(svg);
+}
+
+function puff(el) {
+  if (calm.matches || !el.animate) return;
+  const w = el.offsetWidth;
+  for (let i = 0; i < 9; i++) {
+    const s = make('i', 'fleck'), size = 3 + Math.random() * 4;
+    s.style.left = 8 + Math.random() * (w - 16) + 'px';
+    s.style.width = s.style.height = size + 'px';
+    el.append(s);
+    const dx = (Math.random() - .5) * 46, up = 10 + Math.random() * 20, down = 14 + Math.random() * 26;
+    s.animate([
+      { transform: 'translate(0,0) scale(.4)', opacity: 0 },
+      { transform: 'translate(' + dx * .6 + 'px,' + -up + 'px) scale(1)', opacity: 1, offset: .35 },
+      { transform: 'translate(' + dx + 'px,' + down + 'px) scale(.7)', opacity: 0 }
+    ], { duration: 700 + Math.random() * 450, easing: 'cubic-bezier(.3,.6,.5,1)' }).onfinish = () => s.remove();
+  }
+}
+
+/* ---------- Плавное появление блоков при прокрутке ---------- */
+const eye = 'IntersectionObserver' in window
+  ? new IntersectionObserver(list => list.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); eye.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -7% 0px', threshold: .06 })
+  : null;
+const watch = box => $$('.reveal:not(.in)', box).forEach(n => { if (eye) eye.observe(n); else n.classList.add('in'); });
+
+/* ============================================================
+   ВКЛАДКА 1. ПРИГЛАШЕНИЕ
+   ============================================================ */
+$('#lead').textContent = PARTY.subtitle;
+$$('[data-party]').forEach(n => {
+  const key = n.dataset.party, value = String(PARTY[key] || '').trim();
+  if (key === 'place' && /^https?:\/\//.test(PARTY.mapLink || '')) {
+    const a = make('a', '', value);
+    a.href = PARTY.mapLink;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    n.replaceChildren(a);
+  } else {
+    n.textContent = value;
+  }
+  if (/^\[.*\]$/.test(value)) n.classList.add('todo');   // напоминание: здесь ещё стоит заглушка
+  if (key === 'plan' && !value) n.parentElement.hidden = true;   // пустая строка в настройках убирает блок «В программе»
+});
+
+const form = $('#form'), send = $('#send'), ask = $('#anketa'), thanks = $('#thanks');
+const nameField = $('#name'), walkOwn = $('#walk-own'), drinkOwn = $('#drink-own');
+const DRAFT = 'bday-draft', SENT = 'bday-sent';
+
+function option(type, name, value, text, kind) {
+  const label = make('label', 'pick pick--' + kind), input = make('input'), face = make('span', 'pick__face');
+  input.type = type;
+  input.name = name;
+  input.value = value;
+  face.append(make('span', 'mark' + (type === 'checkbox' ? ' mark--box' : '')), make('span', 'pick__text', text));
+  label.append(input, face);
+  return label;
+}
+(PARTY.walks || []).forEach(w => $('#walks').append(option('radio', 'walk', w, w, 'row')));
+{
+  // «Свой вариант» здесь выделен: подсказка второй строкой и значок карандаша
+  const own = option('radio', 'walk', OWN, 'Свой вариант', 'row');
+  const pen = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
+  own.classList.add('pick--own');
+  $('.pick__text', own).append(make('small', 'pick__sub', 'Напиши, куда хочешь пойти'));
+  pen.setAttribute('class', 'pick__pen');
+  pen.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#i-pen');
+  pen.append(use);
+  $('.pick__face', own).append(pen);
+  $('#walks').append(own);
+}
+(PARTY.drinks || []).forEach(d => $('#drinks').append(option('checkbox', 'drinks', d, d, 'chip')));
+$('#drinks').append(option('checkbox', 'drinks', OWN, 'Свой вариант', 'chip'));
+
+const isOwn = name => $$('input[name="' + name + '"]', form).some(i => i.value === OWN && i.checked);
+
+function collect() {
+  const f = new FormData(form), walk = f.get('walk') || '', drinks = f.getAll('drinks'), mine = clean(f.get('drinksOwn'));
+  return {
+    name: clean(f.get('name')),
+    food: f.get('food') || '',
+    walk: walk === OWN ? clean(f.get('walkOwn')) : walk,
+    drinks: drinks.filter(d => d !== OWN).concat(drinks.includes(OWN) && mine ? [mine] : []),
+    allergy: String(f.get('allergy') || '').trim(),
+    note: String(f.get('note') || '').trim()
+  };
+}
+
+function complain(input, text) {
+  const note = document.getElementById(input.getAttribute('aria-describedby'));
+  input.setAttribute('aria-invalid', 'true');
+  note.textContent = text;
+  note.hidden = false;
+}
+function forgive(input) {
+  if (input.getAttribute('aria-invalid') !== 'true') return;
+  input.removeAttribute('aria-invalid');
+  document.getElementById(input.getAttribute('aria-describedby')).hidden = true;
+}
+
+function syncOwn() {
+  const w = isOwn('walk'), d = isOwn('drinks');
+  $('#own-walk').classList.toggle('open', w);
+  $('#own-drink').classList.toggle('open', d);
+  if (!w) forgive(walkOwn);
+  if (!d) forgive(drinkOwn);
+}
+
+// Чем больше ответов, тем выше сугроб на кнопке отправки
+function progress() {
+  const d = collect();
+  const left = [['еда', d.food], ['куда после', d.walk], ['напитки', d.drinks.length]]
+    .filter(p => !p[1]).map(p => p[0]);
+  send.style.setProperty('--snow-level', (3 - left.length + (d.name ? 1 : 0)) / 4);
+  $('#left').textContent = !d.name
+    ? 'Чтобы отправить, напиши имя.'
+    : left.length ? 'Без ответа: ' + left.join(', ') + '. Можно отправить и так.' : 'Всё заполнено, можно отправлять.';
+}
+
+function saveDraft() {
+  const o = {};
+  new FormData(form).forEach((v, k) => { (o[k] = o[k] || []).push(v); });
+  local.set(DRAFT, JSON.stringify(o));
+}
+function loadDraft() {
+  let o;
+  try { o = JSON.parse(local.get(DRAFT)); } catch (e) { o = null; }
+  if (!o) return;
+  Array.from(form.elements).forEach(i => {
+    if (!i.name || !o[i.name]) return;
+    if (i.type === 'radio' || i.type === 'checkbox') i.checked = o[i.name].includes(i.value);
+    else i.value = o[i.name][0];
+  });
+}
+
+let byTouch = false;
+form.addEventListener('pointerdown', () => { byTouch = true; db.warm(); });
+form.addEventListener('focusin', () => db.warm());
+form.addEventListener('keydown', e => {
+  byTouch = false;
+  // Enter в поле закрывает клавиатуру, а не отправляет недозаполненную анкету
+  if (e.key === 'Enter' && e.target.matches('input')) {
+    e.preventDefault();
+    if (e.target.type === 'text') e.target.blur();
+  }
+});
+form.addEventListener('input', e => { forgive(e.target); progress(); saveDraft(); });
+form.addEventListener('change', e => {
+  const i = e.target;
+  if (!i.matches('.pick input')) return;
+  syncOwn();
+  if (!i.checked) return;
+  puff(i.nextElementSibling);
+  if (i.value === OWN && byTouch) (i.name === 'walk' ? walkOwn : drinkOwn).focus({ preventScroll: true });
+});
+
+/* ---------- Повторное нажатие на уже выбранный вариант снимает выбор ----------
+   При обычном выборе этот код ничего не делает. Он срабатывает, только если вариант
+   был отмечен ещё до нажатия и с момента выбора прошло больше полсекунды. */
+let armed = null, chosenAt = 0;
+form.addEventListener('pointerdown', e => {
+  const label = e.target.closest ? e.target.closest('.pick') : null;
+  const input = label ? label.querySelector('input[type="radio"]') : null;
+  armed = input && input.checked ? input : null;
+});
+form.addEventListener('keydown', e => {
+  const i = e.target;
+  armed = (e.key === ' ' || e.key === 'Spacebar') && i.type === 'radio' && i.checked ? i : null;
+});
+form.addEventListener('change', e => {
+  if (e.target.type === 'radio' && e.target.checked) chosenAt = Date.now();
+});
+form.addEventListener('click', e => {
+  const i = e.target;
+  if (!armed || i !== armed) return;
+  armed = null;
+  if (Date.now() - chosenAt < 500) return;
+  setTimeout(() => {
+    if (!i.checked) return;
+    i.checked = false;
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    i.dispatchEvent(new Event('change', { bubbles: true }));
+  }, 0);
+});
+
+/* ---------- Запасной путь: если база недоступна, ответ можно отправить сообщением ---------- */
+const rescue = $('#rescue');
+function hideRescue() {
+  rescue.hidden = true;
+  $('#rescue-note').textContent = '';
+  $('#rescue-text').hidden = true;
+}
+$('#rescue-btn').addEventListener('click', async () => {
+  const d = collect(), note = $('#rescue-note'), box = $('#rescue-text');
+  const text = ['Мой ответ на приглашение', 'Имя: ' + (d.name || 'не указано')]
+    .concat(rowsOf(d).map(([k, v]) => k + ': ' + (v || 'не указано')))
+    .join('\n');
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      note.textContent = 'Когда сообщение уйдёт, больше ничего делать не нужно.';
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (await copyText(text)) {
+    note.textContent = 'Ответ скопирован. Вставь его в сообщение тому, кто тебя пригласил.';
+    return;
+  }
+  box.value = text;
+  box.hidden = false;
+  box.focus();
+  box.select();
+  note.textContent = 'Текст ниже уже выделен. Скопируй его и отправь тому, кто тебя пригласил.';
+});
+
+let busy = false;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const data = collect(), wrong = [], note = $('#form-err');
+  note.hidden = true;
+  if (!data.name) wrong.push([nameField, 'Напиши, как тебя зовут. Без имени ответ не отправится.']);
+  if (isOwn('walk') && !data.walk) wrong.push([walkOwn, 'Напиши свой вариант или выбери готовый.']);
+  if (isOwn('drinks') && !clean(drinkOwn.value)) wrong.push([drinkOwn, 'Напиши свой вариант напитка или сними отметку.']);
+  if (wrong.length) {
+    wrong.forEach(([i, text]) => complain(i, text));
+    const first = wrong[0][0];
+    first.closest('.q').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    first.focus({ preventScroll: true });
+    return;
+  }
+
+  busy = true;
+  send.setAttribute('aria-busy', 'true');
+  $('#send-text').textContent = 'Отправляем…';
+  try {
+    await patient(db.add(data), 15000);
+    local.del(DRAFT);
+    local.set(SENT, data.name);
+    hideRescue();
+    finish(data.name);
+  } catch (err) {
+    console.error(err);
+    note.textContent = explain(err);
+    note.hidden = false;
+    rescue.hidden = false;
+  }
+  busy = false;
+  send.removeAttribute('aria-busy');
+  $('#send-text').textContent = 'Отправить ответ';
+});
+
+function finish(name, instant) {
+  $('#thanks-name').textContent = name;
+  $('#cta-text').textContent = 'Ответ отправлен';
+  if (instant) {
+    ask.hidden = true;
+    thanks.hidden = false;
+    return;
+  }
+  ask.classList.add('leaving');
+  $$('.reveal', ask).forEach(n => n.classList.remove('in'));
+  setTimeout(() => {
+    ask.hidden = true;
+    thanks.hidden = false;
+    thanks.scrollIntoView({ block: 'start', behavior: 'auto' });
+    thanks.focus({ preventScroll: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => $('.reveal', thanks).classList.add('in')));
+    weather.gust();
+  }, calm.matches ? 0 : 480);
+}
+
+$('#again').addEventListener('click', () => {
+  local.del(SENT);
+  form.reset();
+  hideRescue();
+  $('#form-err').hidden = true;
+  syncOwn();
+  progress();
+  $('#cta-text').textContent = 'Заполнить анкету';
+  thanks.hidden = true;
+  $('.reveal', thanks).classList.remove('in');
+  ask.classList.remove('leaving');
+  ask.hidden = false;
+  watch(ask);
+  ask.scrollIntoView({ block: 'start', behavior: 'auto' });
+});
+
+$('#cta').addEventListener('click', e => {
+  e.preventDefault();
+  (ask.hidden ? thanks : ask).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+/* ============================================================
+   ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+   ============================================================ */
+const views = { invite: $('#view-invite'), admin: $('#view-admin') };
+let current = 'invite';
+
+function place(name) {
+  current = name;
+  Object.keys(views).forEach(k => { views[k].hidden = k !== name; });
+  document.title = name === 'admin' ? 'Ответы гостей' : 'Приглашаю тебя на мой День Рождения!';
+  if (name === 'admin') enterAdmin(); else watch(views.invite);
+}
+function show(name, push) {
+  if (name === current) return;
+  if (push) {
+    try { history.pushState({}, '', name === 'admin' ? '#admin' : location.pathname + location.search); } catch (e) {}
+  }
+  const swap = () => { place(name); window.scrollTo(0, 0); };
+  if (calm.matches) { swap(); return; }
+  current = name;
+  const curtain = $('#curtain');
+  curtain.classList.add('on');
+  setTimeout(() => {
+    swap();
+    requestAnimationFrame(() => requestAnimationFrame(() => curtain.classList.remove('on')));
+  }, 260);
+}
+$('#to-admin').addEventListener('click', () => show('admin', true));
+$('#to-invite').addEventListener('click', () => show('invite', true));
+window.addEventListener('popstate', () => show(location.hash === '#admin' ? 'admin' : 'invite', false));
+
+/* ============================================================
+   ВКЛАДКА 2. ОТВЕТЫ ГОСТЕЙ
+   ============================================================ */
+const gate = $('#gate'), board = $('#board'), pin = $('#pin'), status = $('#status');
+let guests = [], unlocked = session.get('bday-admin') === '1', turn = 0;
+
+if (/^\d+$/.test(String(ADMIN_PASSWORD))) pin.inputMode = 'numeric';
+
+$('#pin-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('#pin-err'), card = $('#pin-form');
+  if (pin.value.trim() === String(ADMIN_PASSWORD)) {
+    pin.value = '';
+    pin.removeAttribute('aria-invalid');
+    err.hidden = true;
+    unlocked = true;
+    session.set('bday-admin', '1');
+    enterAdmin();
+    return;
+  }
+  err.textContent = pin.value ? 'Пароль не подошёл. Попробуй ещё раз.' : 'Введи пароль.';
+  err.hidden = false;
+  pin.setAttribute('aria-invalid', 'true');
+  card.classList.remove('no');
+  void card.offsetWidth;
+  card.classList.add('no');
+  pin.focus();
+  pin.select();
+});
+
+$('#leave').addEventListener('click', () => {
+  unlocked = false;
+  session.del('bday-admin');
+  guests = [];
+  $('#guests').replaceChildren();
+  enterAdmin();
+});
+
+function enterAdmin() {
+  gate.hidden = unlocked;
+  board.hidden = !unlocked;
+  if (unlocked) load();
+  else if (matchMedia('(hover: hover)').matches) pin.focus({ preventScroll: true });
+}
+
+function say(text, bad) {
+  status.textContent = text;
+  status.classList.toggle('status--bad', !!bad);
+}
+
+async function load(quiet) {
+  const mine = ++turn;
+  if (!quiet) say('Загружаем ответы…');
+  $('#refresh').disabled = true;
+  try {
+    const rows = await patient(db.list(), 20000);
+    if (mine !== turn || !unlocked) return;
+    guests = rows;
+    $('#guests').replaceChildren(...guests.map(card));
+    count();
+    say('');
+  } catch (err) {
+    console.error(err);
+    if (mine === turn) { count(); say(explain(err, true), true); }
+  } finally {
+    if (mine === turn) $('#refresh').disabled = false;
+  }
+}
+$('#refresh').addEventListener('click', () => load());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && current === 'admin' && unlocked && cloud) load(true);
+});
+
+const moment = d => d instanceof Date && !isNaN(d)
+  ? d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+  : 'время неизвестно';
+
+const rowsOf = g => [
+  ['Еда', FOOD[g.food] || ''],
+  ['Куда после', g.walk || ''],
+  ['Напитки', Array.isArray(g.drinks) ? g.drinks.join(', ') : ''],
+  ['Аллергии и пожелания', g.allergy || ''],
+  ['Дополнительно', g.note || '']
+];
+
+function walkVotes() {
+  const votes = new Map();
+  guests.forEach(g => {
+    if (!g.walk) return;
+    const key = g.walk.toLowerCase(), v = votes.get(key) || { name: g.walk, n: 0 };
+    v.n++;
+    votes.set(key, v);
+  });
+  return Array.from(votes.values()).sort((a, b) => b.n - a.n);
+}
+function leaderText(votes) {
+  if (!votes.length) return 'Пока нет голосов';
+  const top = votes.filter(v => v.n === votes[0].n);
+  return top.length === 1 ? top[0].name : 'Ничья: ' + top.map(v => v.name).join(' и ');
+}
+
+function count() {
+  const by = f => guests.filter(g => g.food === f).length;
+  const n = guests.length, sushi = by('sushi'), pizza = by('pizza'), mac = by('mac'), all = by('all'), votes = walkVotes();
+  $('#s-total').textContent = n;
+  $('#s-total-note').textContent = plural(n, 'ответ', 'ответа', 'ответов');
+  $('#s-sushi').textContent = sushi;
+  $('#s-pizza').textContent = pizza;
+  $('#s-mac').textContent = mac;
+  $('#s-all').textContent = 'За всё сразу: ' + all;
+  $('#d-sushi').style.flexGrow = sushi;
+  $('#d-all').style.flexGrow = all;
+  $('#d-pizza').style.flexGrow = pizza;
+  $('#d-mac').style.flexGrow = mac;
+  $('#s-walk').textContent = leaderText(votes);
+  $('#s-bars').replaceChildren(...votes.slice(0, 5).map(v => {
+    const li = make('li'), bar = make('i');
+    bar.style.setProperty('--w', Math.round(v.n / votes[0].n * 100) + '%');
+    li.append(make('span', '', v.name), make('span', '', v.n), bar);
+    return li;
+  }));
+  $('#empty').hidden = n > 0;
+  $('#copy').disabled = n === 0;
+  $('#manual').hidden = true;
+}
+
+function card(g, i) {
+  const li = make('li', 'guest glass rise');
+  li.style.setProperty('--i', Math.min(i, 8) * .6);
+  const list = make('dl', 'rows');
+  rowsOf(g).forEach(([k, v]) => {
+    const row = make('div');
+    row.append(make('dt', '', k), make('dd', v ? '' : 'none', v || 'не указано'));
+    list.append(row);
+  });
+
+  const foot = make('div', 'guest__foot'), del = make('button', 'mini', 'Удалить');
+  del.type = 'button';
+  foot.append(del);
+  del.addEventListener('click', () => {
+    const q = make('p', '', 'Удалить этот ответ? Вернуть его не получится.');
+    const yes = make('button', 'mini mini--bad', 'Да, удалить'), no = make('button', 'mini', 'Отмена');
+    yes.type = no.type = 'button';
+    no.addEventListener('click', () => { foot.replaceChildren(del); del.focus(); });
+    yes.addEventListener('click', async () => {
+      yes.disabled = no.disabled = true;
+      yes.textContent = 'Удаляем…';
+      try {
+        await patient(db.remove(g.id), 20000);
+        guests = guests.filter(x => x.id !== g.id);
+        count();
+        if (li.animate && !calm.matches) {
+          li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px) scale(.97)' }],
+            { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => li.remove();
+        } else {
+          li.remove();
+        }
+      } catch (err) {
+        console.error(err);
+        q.textContent = explain(err, true);
+        yes.disabled = no.disabled = false;
+        yes.textContent = 'Да, удалить';
+      }
+    });
+    foot.replaceChildren(q, yes, no);
+    yes.focus();
+  });
+
+  li.append(make('h2', 'guest__name', g.name || 'Без имени'), make('p', 'guest__time', moment(g.createdAt)), list, foot);
+  return li;
+}
+
+function asText() {
+  const by = f => guests.filter(g => g.food === f).length;
+  const head = [
+    'Ответы гостей: ' + guests.length,
+    'Суши: ' + by('sushi') + ', пицца: ' + by('pizza') + ', Мак: ' + by('mac') + ', всё сразу: ' + by('all'),
+    'Куда после, лидер: ' + leaderText(walkVotes())
+  ].join('\n');
+  return [head].concat(guests.map((g, i) =>
+    [(i + 1) + '. ' + (g.name || 'Без имени'), 'Отправлено: ' + moment(g.createdAt)]
+      .concat(rowsOf(g).map(([k, v]) => k + ': ' + (v || 'не указано')))
+      .join('\n')
+  )).join('\n\n');
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const a = make('textarea');
+  a.value = text;
+  a.readOnly = true;
+  a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(a);
+  a.select();
+  a.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  a.remove();
+  return ok;
+}
+$('#copy').addEventListener('click', async () => {
+  const button = $('#copy'), text = asText();
+  if (await copyText(text)) {
+    button.textContent = 'Скопировано';
+    say('');
+    setTimeout(() => { button.textContent = 'Скопировать все ответы текстом'; }, 2200);
+  } else {
+    const box = $('#manual');
+    box.value = text;
+    box.hidden = false;
+    box.focus();
+    box.select();
+    say('Браузер не дал скопировать сам. Текст ниже уже выделен, скопируй его вручную.');
+  }
+});
+
+/* ============================================================
+   ЗАПУСК
+   ============================================================ */
+weather.start();
+$$('.pick__face, [data-cap]').forEach(addCap);
+loadDraft();
+syncOwn();
+progress();
+if (local.get(SENT)) finish(local.get(SENT), true);
+if (location.hash === '#admin') place('admin'); else watch(views.invite);
+(window.requestIdleCallback || (f => setTimeout(f, 200)))(frostPanels);
+
 })();
 </script>
 </body>
