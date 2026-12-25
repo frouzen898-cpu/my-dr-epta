@@ -1407,6 +1407,26 @@ if(!reduceMotion && "IntersectionObserver" in window){
   document.addEventListener("visibilitychange", ()=>{ document.hidden ? stop() : start(); });
   resize(); start();
 })();
+
+/* ============================================================
+   10. СЦЕНА: кадрирование под размер экрана
+   На широких экранах (компьютер) показываем лес ЦЕЛИКОМ (meet):
+   луна и все деревья всегда на месте и не «съезжают» при любом
+   размере окна. На портретных экранах (телефоны) — кадрируем
+   (slice), чтобы деревья оставались крупными, как в оригинале.
+   ============================================================ */
+(function fitScene(){
+  const scene = document.querySelector(".scene");
+  if(!scene) return;
+  function apply(){
+    const box = scene.parentElement;
+    const portrait = box.clientHeight > box.clientWidth;
+    scene.setAttribute("preserveAspectRatio", portrait ? "xMidYMax slice" : "xMidYMax meet");
+  }
+  apply();
+  let t;
+  window.addEventListener("resize", ()=>{ clearTimeout(t); t = setTimeout(apply, 120); }, { passive:true });
+})();
 </script>
 </body>
 </html>
