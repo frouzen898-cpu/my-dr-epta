@@ -416,6 +416,55 @@
   .toast.show{ opacity:1; transform:translate(-50%,0); }
 
   /* ============================================================
+     ВХОДНОЙ ЭКРАН «Иду / Не иду»
+     ============================================================ */
+  .gate{
+    position:fixed; inset:0; z-index:80; display:none;
+    align-items:center; justify-content:center; padding:22px;
+    background:rgba(6,13,29,.40);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  html.gate-on .gate{ display:flex; }
+  html.gate-on body{ overflow:hidden; }
+  .gate-card{
+    width:100%; max-width:560px; text-align:center;
+    border:1px solid rgba(207,233,255,.24); border-radius:28px;
+    background:linear-gradient(165deg, rgba(24,46,88,.62), rgba(13,28,56,.55));
+    backdrop-filter:blur(16px) saturate(1.1); -webkit-backdrop-filter:blur(16px) saturate(1.1);
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.7);
+    padding:clamp(34px,6vw,54px) clamp(22px,5vw,48px);
+    animation:gateIn .6s var(--ease) both;
+  }
+  @keyframes gateIn{ from{ opacity:0; transform:translateY(16px) scale(.98); filter:blur(6px) } to{ opacity:1; transform:none; filter:blur(0) } }
+  .gate-art{ width:min(210px,52vw); height:auto; margin:0 auto 4px; }
+  .gate-kicker{
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    margin:16px 0 0;
+    font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--silver); font-weight:600;
+  }
+  .gate-kicker .dot{ color:var(--ice); }
+  .gate-kicker .line{ width:38px; height:1px; flex:none; background:linear-gradient(90deg, transparent, rgba(207,233,255,.55)); }
+  .gate-kicker .line:last-child{ background:linear-gradient(90deg, rgba(207,233,255,.55), transparent); }
+  @media (max-width:480px){
+    .gate-kicker{ letter-spacing:.16em; font-size:10px; gap:10px; }
+    .gate-kicker .line{ width:22px; }
+  }
+  .gate-card h2{
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(2.3rem,8.5vw,3.7rem); line-height:1.06; margin:.28em 0 0; letter-spacing:-.012em;
+  }
+  .gate-card h2 em{ font-style:italic; color:var(--frost-hi); }
+  .gate-sub{ color:var(--frost); font-size:15.5px; margin:18px auto 0; max-width:40ch; }
+  .gate-btns{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:30px; }
+  .gate-btns .btn{
+    min-width:150px; justify-content:center; padding:16px 30px;
+    font-size:15px; letter-spacing:.01em; text-transform:none; font-weight:600; border-radius:100px;
+  }
+  .gate-btns .btn svg{ width:15px; height:15px; flex:none; }
+  .gate-note{ color:var(--silver); font-size:12.5px; margin:22px 0 0; opacity:.85; }
+
+  /* ============================================================
      ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ
      ============================================================ */
   .reveal{ opacity:0; transform:translateY(18px); filter:blur(7px); transition:opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
@@ -491,6 +540,13 @@
   html[data-variant="B"] .toast{ background:rgba(12,43,76,.94); color:#EAF3FF; }
   html[data-variant="B"] .lock-btn:hover{ background:rgba(42,124,192,.12); }
   html[data-variant="B"] .rail{ background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); border-right-color:rgba(30,80,140,.16); }
+  html[data-variant="B"] .gate{ background:rgba(231,240,251,.55); }
+  html[data-variant="B"] .gate-card{ background:linear-gradient(165deg, rgba(255,255,255,.78), rgba(255,255,255,.5)); border-color:rgba(30,80,140,.25); }
+  html[data-variant="B"] .gate-art .sprig{ stroke:#2A7CC0; }
+  html[data-variant="B"] .gate-art .spark{ fill:#2A7CC0; }
+  html[data-variant="B"] .gate-art .env{ stroke:rgba(30,80,140,.45); }
+  html[data-variant="B"] .gate-kicker .line{ background:linear-gradient(90deg, transparent, rgba(30,80,140,.5)); }
+  html[data-variant="B"] .gate-kicker .line:last-child{ background:linear-gradient(90deg, rgba(30,80,140,.5), transparent); }
 </style>
 <script>
   /* Переключатель вариантов: index.html#variant-b → Вариант B, иначе Вариант A (запоминается) */
@@ -500,6 +556,14 @@
     var saved = ""; try{ saved = localStorage.getItem("inviteVariant") || ""; }catch(e){}
     var v = (h === "#variant-b" || q === "b") ? "B" : (h === "#variant-a" || q === "a") ? "A" : (saved === "B" ? "B" : "A");
     document.documentElement.setAttribute("data-variant", v);
+  })();
+</script>
+<script>
+  /* Входной экран «Иду / Не иду»: показываем, если выбор в этой сессии ещё не сделан */
+  (function(){
+    var done = "";
+    try{ done = sessionStorage.getItem("inviteRsvp") || ""; }catch(e){}
+    if(done !== "yes") document.documentElement.classList.add("gate-on");
   })();
 </script>
 </head>
@@ -852,11 +916,47 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- ВХОДНОЙ ЭКРАН: обязательный выбор «Иду / Не иду» -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <svg class="gate-art" viewBox="0 0 240 120" aria-hidden="true">
+      <g class="sprig" stroke="#8FD4FF" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9">
+        <path d="M54 84 C42 76 30 63 24 46"/>
+        <path d="M50 75 L35 71 M45 66 L30 60 M40 57 L26 49 M35 48 L23 40"/>
+        <path d="M186 84 C198 76 210 63 216 46"/>
+        <path d="M190 75 L205 71 M195 66 L210 60 M200 57 L214 49 M205 48 L217 40"/>
+      </g>
+      <g class="spark" fill="#CFE9FF">
+        <path d="M72 28 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6z"/>
+        <path d="M168 24 l2.1 5.2 5.2 2.1 -5.2 2.1 -2.1 5.2 -2.1 -5.2 -5.2 -2.1 5.2 -2.1z"/>
+        <path d="M198 60 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8z"/>
+      </g>
+      <g transform="rotate(-4 120 62)">
+        <rect class="env" x="62" y="28" width="116" height="72" rx="9" fill="#EAF5FF" stroke="rgba(11,27,54,.18)" stroke-width="1.5"/>
+        <path d="M64 31 L120 69 L176 31" fill="none" stroke="rgba(11,27,54,.30)" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="120" cy="63" r="17" fill="#12325C"/>
+        <circle cx="120" cy="63" r="17" fill="none" stroke="rgba(207,233,255,.55)" stroke-width="1.5"/>
+        <g stroke="#EAF5FF" stroke-width="1.8" stroke-linecap="round">
+          <path d="M120 53v20M111.4 58l17.2 10M128.6 58l-17.2 10"/>
+        </g>
+      </g>
+    </svg>
+    <p class="gate-kicker"><span class="line"></span><span>Зимний день <span class="dot">·</span> 5 января <span class="dot">·</span> «Гринн»</span><span class="line"></span></p>
+    <h2 id="gateTitle">Ты <em>придёшь</em><br>на праздник?</h2>
+    <p class="gate-sub">Ответь честно — от этого зависит, сколько еды и напитков заказать.</p>
+    <div class="gate-btns">
+      <button class="btn btn-solid" type="button" id="gateYes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7"/></svg>Иду!</button>
+      <button class="btn btn-ghost" type="button" id="gateNo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Не иду</button>
+    </div>
+    <p class="gate-note">Если не сможешь прийти — просто нажми «Не иду», без обид.</p>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    1. НАСТРОЙКИ
    ============================================================ */
-const ADMIN_PASSWORD = "1234";   // ← поменяй на свой PIN-код
+const ADMIN_PASSWORD = "7878";   // ← поменяй на свой PIN-код
 
 /* ------------------------------------------------------------
    ВАРИАНТ ОБЛАКА №1 — Firebase Firestore (Google)
@@ -1408,6 +1508,29 @@ if(!reduceMotion && "IntersectionObserver" in window){
   window.addEventListener("resize", ()=>{ clearTimeout(window.__snowTimer); window.__snowTimer = setTimeout(resize, 180); }, { passive:true });
   document.addEventListener("visibilitychange", ()=>{ document.hidden ? stop() : start(); });
   resize(); start();
+})();
+
+/* ============================================================
+   11. ВХОДНОЙ ЭКРАН «Иду / Не иду»
+   ============================================================ */
+(function gate(){
+  const gateEl = $("#gate");
+  if(!gateEl) return;
+  const yesBtn = $("#gateYes"), noBtn = $("#gateNo");
+
+  if(document.documentElement.classList.contains("gate-on") && yesBtn){
+    setTimeout(()=>yesBtn.focus({ preventScroll:true }), 350);
+  }
+
+  yesBtn.addEventListener("click", ()=>{
+    try{ sessionStorage.setItem("inviteRsvp", "yes"); }catch(e){}
+    document.documentElement.classList.remove("gate-on");
+  });
+
+  noBtn.addEventListener("click", ()=>{
+    /* «Не иду» — уводим со страницы. replace: кнопка «назад» не вернёт на приглашение */
+    window.location.replace("https://yandex.ru");
+  });
 })();
 
 </script>
