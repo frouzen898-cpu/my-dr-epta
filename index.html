@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060D1D">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Приглашаю тебя на мой День Рождения! · Зимний день</title>
 <meta name="description" content="Зимнее приглашение на день рождения: дата, место сбора и короткая анкета для гостей.">
 <style>
@@ -1037,6 +1040,7 @@ const SUPABASE_ANON_KEY = "";   // "eyJhbGciOi..."
    выше, код сам переключится на них.
    ------------------------------------------------------------ */
 const TEXTDB_KEY = "wbd-kwR4aRgaYn1uFh9L9XdsUzckpZIG"; // общий ключ хранилища (уже создан)
+const BACKUP_KEY = "wbd2-GrzqDxZNAslWIZQAAuVEW6SL"; // запасное хранилище (textdb.dev), ключ уже создан
 
 /* ---------- служебные константы ---------- */
 const COLLECTION = "guests";
@@ -1046,7 +1050,7 @@ const NET_TIMEOUT = 12000; // мс ожидания сети, после чег�
 const FIREBASE_ENABLED = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 const SUPABASE_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const BACKEND = FIREBASE_ENABLED ? "firebase" : SUPABASE_ENABLED ? "supabase" : "textdb";
-const BACKEND_NAME = { firebase:"Firebase Firestore", supabase:"Supabase", textdb:"TextDB — общее для всех устройств" };
+const BACKEND_NAME = { firebase:"Firebase Firestore", supabase:"Supabase", textdb:"TextDB (основное + запасное) — общее для всех устройств" };
 
 /* ============================================================
    2. УТИЛИТЫ
@@ -1119,7 +1123,7 @@ async function sbFetch(path, opts={}){
 
 /* ---------- TextDB: общее хранилище без регистрации ---------- */
 async function textdbLoad(){
-  const res = await withTimeout(fetch("https://textdb.online/" + encodeURIComponent(TEXTDB_KEY), { cache:"no-store" }), NET_TIMEOUT);
+  const res = await withTimeout(fetch("https://textdb.online/" + encodeURIComponent(TEXTDB_KEY) + "?t=" + Date.now(), { cache:"no-store" }), NET_TIMEOUT);
   if(!res.ok) throw new Error("textdb load HTTP " + res.status);
   const txt = await res.text();
   if(!txt || !txt.trim()) return [];
@@ -1134,6 +1138,38 @@ async function textdbSave(list){
   if(!res.ok) throw new Error("textdb save HTTP " + res.status);
   const jres = await res.json().catch(()=>null);
   if(jres && jres.status !== 1) throw new Error("textdb save failed, status=" + jres.status);
+}
+
+/* ---------- Запасное хранилище (textdb.dev) ----------
+   Туда пишется копия каждого ответа. Если основное хранилище
+   недоступно из сети гостя, ответ всё равно попадёт сюда,
+   а админка читает ОБА хранилища и объединяет списки. */
+async function backupLoad(){
+  const res = await withTimeout(fetch("https://textdb.dev/api/data/" + encodeURIComponent(BACKUP_KEY) + "?t=" + Date.now(), { cache:"no-store" }), NET_TIMEOUT);
+  if(!res.ok) throw new Error("backup load HTTP " + res.status);
+  const txt = await res.text();
+  if(!txt || !txt.trim()) return [];
+  let data = JSON.parse(txt);
+  if(data && !Array.isArray(data) && Array.isArray(data._json)) data = data._json;
+  if(typeof data === "string") data = JSON.parse(data);
+  return Array.isArray(data) ? data : [];
+}
+async function backupSave(list){
+  const res = await withTimeout(fetch("https://textdb.dev/api/data/" + encodeURIComponent(BACKUP_KEY), {
+    method:"POST", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(list.slice(0, 300))
+  }), NET_TIMEOUT);
+  if(!res.ok) throw new Error("backup save HTTP " + res.status);
+}
+async function backupAdd(entry){
+  const list = await backupLoad();
+  if(!list.some(g=>g.id === entry.id)) list.unshift(entry);
+  await backupSave(list);
+}
+function mergeGuestLists(a, b){
+  const seen = new Set(); const out = [];
+  (a||[]).concat(b||[]).forEach(g=>{ if(g && g.id && !seen.has(g.id)){ seen.add(g.id); out.push(g); } });
+  out.sort((x,y)=>(y.ts||0)-(x.ts||0));
+  return out;
 }
 
 /* Перенос в облако ответов, которые старая версия сайта сохранила
@@ -1152,16 +1188,25 @@ function markMigrated(ids){
 async function syncLocalToCloud(remote){
   try{
     const done = migratedIds();
-    const remoteIds = new Set(remote.map(r=>r.id));
-    const missing = localList().filter(l=>l.id && !remoteIds.has(l.id) && !done.has(l.id));
-    if(!missing.length) return remote;
-    const merged = missing.concat(remote).sort((a,b)=>(b.ts||0)-(a.ts||0));
-    await textdbSave(merged.slice(0, 300));
+    /* перечитываем облака прямо перед записью, чтобы не затереть
+       ответ, отправленный с другого устройства за последние секунды */
+    let fresh = [];
+    try{ fresh = mergeGuestLists(fresh, await textdbLoad()); }catch(e){}
+    try{ fresh = mergeGuestLists(fresh, await backupLoad()); }catch(e){}
+    if(!fresh.length && remote && remote.length) fresh = remote;
+    const freshIds = new Set(fresh.map(r=>r.id));
+    const missing = localList().filter(l=>l.id && !freshIds.has(l.id) && !done.has(l.id));
+    if(!missing.length) return fresh.length ? fresh : (remote || []);
+    const merged = mergeGuestLists(missing, fresh);
+    let ok = false;
+    try{ await textdbSave(merged); ok = true; }catch(e){ console.warn("TextDB недоступен при переносе ответов с устройства:", e); }
+    try{ await backupSave(merged); ok = true; }catch(e){ console.warn("Запасное хранилище недоступно при переносе ответов с устройства:", e); }
+    if(!ok) return remote || [];
     markMigrated(missing.map(g=>g.id));
     return merged;
   }catch(e){
     console.warn("Не удалось перенести ответы с этого устройства в облако:", e);
-    return remote;
+    return remote || [];
   }
 }
 
@@ -1179,18 +1224,28 @@ const store = {
       return (rows && rows[0]) || entry;
     }
     if(BACKEND === "textdb"){
-      /* хранилище — один общий JSON-массив: после записи перечитываем,
+      /* хранилище — общий JSON-массив: после записи перечитываем,
          что ответ действительно попал в облако (страховка от случайной
          перезаписи, если два гостя отправили анкеты одновременно) */
-      for(let attempt=0; attempt<3; attempt++){
-        const list = await textdbLoad();
-        if(!list.some(g=>g.id === entry.id)) list.unshift(entry);
-        await textdbSave(list.slice(0, 300));
-        await new Promise(r=>setTimeout(r, 500));
-        const check = await textdbLoad();
-        if(check.some(g=>g.id === entry.id)) return entry;
+      try{
+        for(let attempt=0; attempt<3; attempt++){
+          const list = await textdbLoad();
+          if(!list.some(g=>g.id === entry.id)) list.unshift(entry);
+          await textdbSave(list.slice(0, 300));
+          await new Promise(r=>setTimeout(r, 500));
+          const check = await textdbLoad();
+          if(check.some(g=>g.id === entry.id)){
+            try{ await backupAdd(entry); }catch(e){ console.warn("Запасное хранилище недоступно:", e); }
+            return entry;
+          }
+        }
+        throw new Error("textdb: ответ не подтвердился в облаке");
+      }catch(primaryError){
+        /* основное хранилище не ответило из этой сети — пробуем запасное */
+        console.warn("Основное хранилище недоступно, пишем в запасное:", primaryError);
+        await backupAdd(entry);
+        return entry;
       }
-      throw new Error("textdb: ответ не подтвердился в облаке");
     }
     return entry;
   },
@@ -1204,7 +1259,11 @@ const store = {
       return await sbFetch(COLLECTION + "?select=*&order=ts.desc&limit=200");
     }
     if(BACKEND === "textdb"){
-      return await textdbLoad();
+      let primary = null, backup = null, firstError = null;
+      try{ primary = await textdbLoad(); }catch(e){ firstError = firstError || e; }
+      try{ backup = await backupLoad(); }catch(e){ firstError = firstError || e; }
+      if(primary === null && backup === null) throw firstError || new Error("оба хранилища недоступны");
+      return mergeGuestLists(primary || [], backup || []);
     }
     return [];
   },
@@ -1219,9 +1278,12 @@ const store = {
       return true;
     }
     if(BACKEND === "textdb"){
-      const list = await textdbLoad();
-      await textdbSave(list.filter(g=>g.id !== id));
-      return true;
+      let removed = false;
+      try{ const list = await textdbLoad(); await textdbSave(list.filter(g=>g.id !== id)); removed = true; }
+      catch(e){ console.warn("Не удалось удалить из основного хранилища:", e); }
+      try{ const list = await backupLoad(); await backupSave(list.filter(g=>g.id !== id)); removed = true; }
+      catch(e){ console.warn("Не удалось удалить из запасного хранилища:", e); }
+      return removed;
     }
     return false;
   }
@@ -1648,6 +1710,22 @@ if(!reduceMotion && "IntersectionObserver" in window){
 })();
 
 /* ============================================================
+   10. ФОНОВЫЙ ПЕРЕНОС ЛОКАЛЬНЫХ ОТВЕТОВ В ОБЛАКО
+   При обычном открытии сайта (не только в админке) ответы,
+   которые это устройство успело сохранить только у себя,
+   тихо уезжают в облако. Так телефонный тест дойдёт до ПК,
+   даже если админку на телефоне никто не открывал.
+   ============================================================ */
+if(BACKEND === "textdb"){
+  setTimeout(async ()=>{
+    try{
+      const remote = await store.load();
+      await syncLocalToCloud(remote);
+    }catch(e){ /* облако сейчас недоступно — перенос повторится при следующем открытии сайта */ }
+  }, 1500);
+}
+
+/* ============================================================
    11. ВХОДНОЙ ЭКРАН «Иду / Не иду»
    ============================================================ */
 (function gate(){
@@ -1672,5 +1750,5 @@ if(!reduceMotion && "IntersectionObserver" in window){
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a707367299a2b669',t:'MTc5ODM2Mjg0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a707367299a2b669',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70745afdc210dde',t:'MTc5ODM2MzQ2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70745afdc210dde',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
