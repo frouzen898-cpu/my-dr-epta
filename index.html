@@ -921,14 +921,14 @@
       </div>
 
       <div class="bin-box" id="binBox" style="display:none">
-        <div class="bin-title">Общее хранилище (Npoint)</div>
-        <div class="bin-id">ID хранилища: <code id="binId">…</code></div>
-        <p class="bin-text">Чтобы ответы с телефона и компьютера были общими, открой эту ссылку на всех устройствах:</p>
+        <div class="bin-title">Общее хранилище подключено</div>
+        <div class="bin-id">Ключ хранилища: <code id="binId">…</code></div>
+        <p class="bin-text">Обычная ссылка на сайт теперь одна и та же на всех устройствах — ответы будут видны и с телефона, и с компьютера:</p>
         <div class="bin-row">
           <code class="bin-link" id="binLink">…</code>
           <button class="btn btn-ghost" type="button" id="copyBinLink">Скопировать ссылку</button>
         </div>
-        <p class="bin-hint">Или вставь ID в код в строку <code>NPOINT_ID</code> и обнови сайт — тогда и обычная ссылка будет с общим хранилищем.</p>
+        <p class="bin-hint">Ничего вставлять не нужно: ключ общего хранилища уже вписан в код (<code>TEXTDB_KEY</code>).</p>
       </div>
 
       <div class="admin-actions">
@@ -1024,26 +1024,29 @@ const SUPABASE_URL = "";        // "https://xxxx.supabase.co"
 const SUPABASE_ANON_KEY = "";   // "eyJhbGciOi..."
 
 /* ------------------------------------------------------------
-   ВАРИАНТ ОБЛАКА №3 — Npoint (бесплатно, БЕЗ регистрации)
-   Работает из России. Включается АВТОМАТИЧЕСКИ, если Firebase
-   и Supabase выше не настроены: при первом запуске код сам
-   создаст хранилище и покажет его ID в админ-панели.
-   Чтобы ответы с телефона и компьютера были ОБЩИМИ, вставь
-   ID из админ-панели сюда (или открой сайт по ссылке с #bin=ID —
-   её тоже даёт админ-панель).
+   ВАРИАНТ ОБЛАКА №3 — TextDB (бесплатно, БЕЗ регистрации) ★ включён
+   Все ответы хранятся в ОДНОМ общем хранилище по ключу ниже,
+   поэтому одна и та же обычная ссылка работает на телефоне,
+   компьютере и у друзей — отдельный #bin= больше не нужен.
+   Ключ уже создан и вписан в код — ничего настраивать не нужно.
+   Ограничения TextDB: запись без пароля (кто знает ключ — может
+   читать/писать; ключ виден в публичном коде сайта, поэтому не
+   используй это для секретов), данные удаляются после 30 дней
+   без обращений. Для праздника этого достаточно; если нужен
+   настоящий сервер с паролем — заполни Firebase или Supabase
+   выше, код сам переключится на них.
    ------------------------------------------------------------ */
-const NPOINT_ID = "";           // например: "a1b2c3d4e5f6g7h8"
-const NPOINT_LS = "npoint_bin_id";
+const TEXTDB_KEY = "wbd-kwR4aRgaYn1uFh9L9XdsUzckpZIG"; // общий ключ хранилища (уже создан)
 
 /* ---------- служебные константы ---------- */
 const COLLECTION = "guests";
 const LS_KEY = "winterBirthdayGuests_v1";
-const NET_TIMEOUT = 8000; // мс ожидания сети, после чего — локальное сохранение
+const NET_TIMEOUT = 12000; // мс ожидания сети, после чего — локальное сохранение
 
 const FIREBASE_ENABLED = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 const SUPABASE_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-const BACKEND = FIREBASE_ENABLED ? "firebase" : SUPABASE_ENABLED ? "supabase" : "npoint";
-const BACKEND_NAME = { firebase:"Firebase Firestore", supabase:"Supabase", npoint:"Npoint (общее хранилище)" };
+const BACKEND = FIREBASE_ENABLED ? "firebase" : SUPABASE_ENABLED ? "supabase" : "textdb";
+const BACKEND_NAME = { firebase:"Firebase Firestore", supabase:"Supabase", textdb:"TextDB — общее для всех устройств" };
 
 /* ============================================================
    2. УТИЛИТЫ
@@ -1114,42 +1117,52 @@ async function sbFetch(path, opts={}){
   return ct.includes("json") ? res.json() : null;
 }
 
-/* ---------- Npoint: общее хранилище без регистрации ---------- */
-let npointId = "";
-function npointResolveId(){
-  if(npointId) return npointId;
-  const m = (location.hash || "").match(/bin=([a-zA-Z0-9]+)/);   // 1) ID в ссылке (#bin=...)
-  if(m) npointId = m[1];
-  else if(NPOINT_ID) npointId = NPOINT_ID;                       // 2) ID в коде
-  else { try{ npointId = localStorage.getItem(NPOINT_LS) || ""; }catch(e){} }  // 3) созданный ранее
-  if(npointId){ try{ localStorage.setItem(NPOINT_LS, npointId); }catch(e){} }
-  return npointId;
-}
-async function npointEnsure(){
-  let id = npointResolveId();
-  if(id) return id;
-  const res = await withTimeout(fetch("https://api.npoint.io/", {
-    method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify([])
-  }), NET_TIMEOUT);
-  if(!res.ok) throw new Error("npoint create HTTP " + res.status);
-  id = (await res.text()).trim().replace(/^"|"$/g, "");
-  npointId = id;
-  try{ localStorage.setItem(NPOINT_LS, id); }catch(e){}
-  return id;
-}
-async function npointLoad(){
-  const id = await npointEnsure();
-  const res = await withTimeout(fetch("https://api.npoint.io/" + id), NET_TIMEOUT);
-  if(!res.ok) throw new Error("npoint load HTTP " + res.status);
-  const data = await res.json();
+/* ---------- TextDB: общее хранилище без регистрации ---------- */
+async function textdbLoad(){
+  const res = await withTimeout(fetch("https://textdb.online/" + encodeURIComponent(TEXTDB_KEY), { cache:"no-store" }), NET_TIMEOUT);
+  if(!res.ok) throw new Error("textdb load HTTP " + res.status);
+  const txt = await res.text();
+  if(!txt || !txt.trim()) return [];
+  const data = JSON.parse(txt);
   return Array.isArray(data) ? data : [];
 }
-async function npointSave(list){
-  const id = await npointEnsure();
-  const res = await withTimeout(fetch("https://api.npoint.io/" + id, {
-    method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(list)
-  }), NET_TIMEOUT);
-  if(!res.ok) throw new Error("npoint save HTTP " + res.status);
+async function textdbSave(list){
+  const body = new URLSearchParams();
+  body.set("key", TEXTDB_KEY);
+  body.set("value", JSON.stringify(list.slice(0, 300)));
+  const res = await withTimeout(fetch("https://textdb.online/update", { method:"POST", body }), NET_TIMEOUT);
+  if(!res.ok) throw new Error("textdb save HTTP " + res.status);
+  const jres = await res.json().catch(()=>null);
+  if(jres && jres.status !== 1) throw new Error("textdb save failed, status=" + jres.status);
+}
+
+/* Перенос в облако ответов, которые старая версия сайта сохранила
+   только в localStorage этого устройства (например, тестовые ответы
+   с телефона). Каждый ответ переносится один раз: его id помечается
+   в MIGRATED_KEY, чтобы потом случайно не "воскресить" удалённый ответ. */
+const MIGRATED_KEY = "winterBirthdayCloudIds_v2";
+function migratedIds(){ try{ return new Set(JSON.parse(localStorage.getItem(MIGRATED_KEY)) || []); }catch(e){ return new Set(); } }
+function markMigrated(ids){
+  try{
+    const set = migratedIds();
+    (ids || []).forEach(id=>{ if(id) set.add(id); });
+    localStorage.setItem(MIGRATED_KEY, JSON.stringify(Array.from(set).slice(-500)));
+  }catch(e){}
+}
+async function syncLocalToCloud(remote){
+  try{
+    const done = migratedIds();
+    const remoteIds = new Set(remote.map(r=>r.id));
+    const missing = localList().filter(l=>l.id && !remoteIds.has(l.id) && !done.has(l.id));
+    if(!missing.length) return remote;
+    const merged = missing.concat(remote).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    await textdbSave(merged.slice(0, 300));
+    markMigrated(missing.map(g=>g.id));
+    return merged;
+  }catch(e){
+    console.warn("Не удалось перенести ответы с этого устройства в облако:", e);
+    return remote;
+  }
 }
 
 const store = {
@@ -1165,11 +1178,19 @@ const store = {
       const rows = await sbFetch(COLLECTION, { method:"POST", body: JSON.stringify(entry), headers:{ "Prefer":"return=representation" } });
       return (rows && rows[0]) || entry;
     }
-    if(BACKEND === "npoint"){
-      const list = await npointLoad();
-      list.unshift(entry);
-      await npointSave(list.slice(0, 300));
-      return entry;
+    if(BACKEND === "textdb"){
+      /* хранилище — один общий JSON-массив: после записи перечитываем,
+         что ответ действительно попал в облако (страховка от случайной
+         перезаписи, если два гостя отправили анкеты одновременно) */
+      for(let attempt=0; attempt<3; attempt++){
+        const list = await textdbLoad();
+        if(!list.some(g=>g.id === entry.id)) list.unshift(entry);
+        await textdbSave(list.slice(0, 300));
+        await new Promise(r=>setTimeout(r, 500));
+        const check = await textdbLoad();
+        if(check.some(g=>g.id === entry.id)) return entry;
+      }
+      throw new Error("textdb: ответ не подтвердился в облаке");
     }
     return entry;
   },
@@ -1182,8 +1203,8 @@ const store = {
     if(BACKEND === "supabase"){
       return await sbFetch(COLLECTION + "?select=*&order=ts.desc&limit=200");
     }
-    if(BACKEND === "npoint"){
-      return await npointLoad();
+    if(BACKEND === "textdb"){
+      return await textdbLoad();
     }
     return [];
   },
@@ -1197,9 +1218,9 @@ const store = {
       await sbFetch(COLLECTION + "?id=eq." + encodeURIComponent(id), { method:"DELETE" });
       return true;
     }
-    if(BACKEND === "npoint"){
-      const list = await npointLoad();
-      await npointSave(list.filter(g=>g.id !== id));
+    if(BACKEND === "textdb"){
+      const list = await textdbLoad();
+      await textdbSave(list.filter(g=>g.id !== id));
       return true;
     }
     return false;
@@ -1313,6 +1334,7 @@ form.addEventListener("submit", async (e)=>{
   try{
     entry = await store.add(entry);
     inCloud = BACKEND !== "local";
+    if(inCloud) markMigrated([entry.id]);
   }catch(err){
     console.warn("Облако недоступно, ответ сохранён локально:", err);
   }
@@ -1407,6 +1429,11 @@ async function loadGuests(){
     mode.classList.remove("warn");
     try{ remote = await store.load(); }
     catch(e){ console.warn("Облако недоступно:", e); cloudOk = false; }
+    if(cloudOk && BACKEND === "textdb"){
+      /* перенести в облако ответы, которые старая версия сохранила
+         только на этом устройстве (например, тест с телефона) */
+      remote = await syncLocalToCloud(remote);
+    }
   }
   const local = localList();
   const ids = new Set(remote.map(r=>r.id));
@@ -1419,15 +1446,12 @@ async function loadGuests(){
   mode.classList.toggle("warn", !cloudOk);
   renderGuests();
 
-  /* блок с ID общего хранилища (Npoint) */
+  /* плашка с информацией об общем хранилище */
   const binBox = $("#binBox");
-  if(BACKEND === "npoint"){
-    try{
-      const id = await npointEnsure();
-      binBox.style.display = "";
-      $("#binId").textContent = id;
-      $("#binLink").textContent = location.href.split("#")[0] + "#bin=" + id;
-    }catch(e){ binBox.style.display = "none"; }
+  if(BACKEND === "textdb"){
+    binBox.style.display = "";
+    $("#binId").textContent = TEXTDB_KEY;
+    $("#binLink").textContent = location.href.split("#")[0];
   }else{
     binBox.style.display = "none";
   }
@@ -1647,5 +1671,6 @@ if(!reduceMotion && "IntersectionObserver" in window){
 })();
 
 </script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70730bc6d8ba764',t:'MTc5ODM2MjYwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70730bc6d8ba764',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
